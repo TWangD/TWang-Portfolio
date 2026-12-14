@@ -12,6 +12,8 @@
 /* GMDP-504-01 research paper as a web page, in the landing page's language:
    Big Shoulders Display for titles and numbers, Inter Tight for reading text, aluminum background, black hairlines. */
 *{box-sizing:border-box}
+/* The same moving jellyfish as the home page, fixed to the window so it fills the page while scrolling. */
+#jellies{position:fixed;inset:0;width:100%;height:100%;display:block;z-index:-1;pointer-events:none}
 html{scroll-behavior:smooth;overflow-x:clip}
 html,body{margin:0;min-height:100%}
 body{color:#000;font:400 18px/1.65 "Inter Tight","Helvetica Neue",Arial,sans-serif;padding:clamp(24px,4vw,64px);min-height:100vh;
@@ -69,10 +71,11 @@ footer{margin-top:clamp(56px,7vw,96px);padding-top:16px;border-top:2.5px solid #
  h1{max-width:none}
 }
 @media (max-width:900px){.layout{grid-template-columns:1fr}nav.toc{position:static}}
-@media print{body{background:#fff;padding:0}nav.toc,.btn,.back{display:none}.layout{display:block}}
+@media print{body{background:#fff;padding:0}#jellies{display:none}nav.toc,.btn,.back{display:none}.layout{display:block}}
 </style>
 </head>
 <body>
+<canvas id="jellies" role="img" aria-label="A jellyfish drawn as a moving technical drafting: a pleated bell seen from below with its frilled oral arms hanging as one column and loose tentacles around it. Behind it, very faintly, more jellyfish drift, the largest arching across the whole page and off its edges."></canvas>
 <header>
  <a class="back label" href="../">← TWang Portfolio</a>
  <p class="label kicker">GMDP-504-01 · 2026 Fall · Research paper</p>
@@ -291,5 +294,6 @@ Guide</em>, February 28, 2024. <a target="_blank" rel="noopener" href="https://w
 </article>
 </div>
 <footer><span class="label">Tiansheng Wang · GMDP-504-01 · 2026 Fall</span><a class="btn label" href="Hasselblad_Paper.pdf" download>Download PDF</a></footer>
+<script src="../js/jellyfish.js?v=23"></script>
 </body>
 </html>
