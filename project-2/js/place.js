@@ -8,6 +8,7 @@
 // Things to change are at the top: timing, colours, and the line styles.
 
 const DRAW_SECONDS = 90;          // how long the drawing takes to draft itself (it runs once, then stays)
+const DESCRIPTIONS = false;       // false = headings only; true brings back the sentences under each heading
 const COLOUR = '#c6cbd0';         // the flowing shape behind the tower: a quiet darker silver (red was too loud)
 const PAPER = '#fff';             // things picked out in white on each floor
 const ACCENT = {design: PAPER, history: PAPER, ecology: PAPER, justice: PAPER, spatial: '#000', marine: PAPER, writing: PAPER};
@@ -320,7 +321,7 @@ function drawMark(c, m, f) {
     c.globalAlpha = f; c.fillStyle = '#000'; c.textAlign = 'left'; c.textBaseline = 'middle';
     if ('letterSpacing' in c) c.letterSpacing = '.5px';
     c.font = '600 30px "Big Shoulders Display", "Arial Narrow", sans-serif'; c.fillText(m.head, m.x, m.y);
-    if (!m.body) return null;
+    if (!m.body || !DESCRIPTIONS) return null;
     if ('letterSpacing' in c) c.letterSpacing = '0px';
     c.font = '400 14px "Inter Tight", "Helvetica Neue", Arial, sans-serif';
     const rows = []; let row = '';
