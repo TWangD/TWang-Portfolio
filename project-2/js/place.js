@@ -8,12 +8,13 @@
 // Things to change are at the top: timing, colours, and the line styles.
 
 const DRAW_SECONDS = 90;          // how long the drawing takes to draft itself (it runs once, then stays)
-const ACCENT = {                  // one accent colour for each of the six recurring interests
+const ACCENT = {                  // one accent colour for each subject
   design:  '#f26a1b',             // interior / architecture / landscape / product design: the work table
   history: '#e0a11a',             // art, design history, heritage: the cut columns
   ecology: '#a9b400',             // sustainability, ecology, planning: the trees
   justice: '#6f8f2a',             // communities and how they experience change: the shared green, the round table
   spatial: '#0f8f8c',             // spatial computing, immersive media, spatial audio: the sound rings
+  marine:  '#2f86c4',             // marine biology: the water in the tank
   writing: '#0b5f6b',             // writing and visual storytelling: the page on the desk
 };
 const KNOWN = {w: 1.15};                          // ordinary solid line
@@ -104,8 +105,8 @@ function fishPts(i, time) {                          // a fish circling the pond
 
 // ---------- the tower ----------
 // A plate of 34 x 24 on every floor, floors FLOOR apart. From the ground up:
-// site and entrance, design, history, planning and community, the floor that was not read, spatial media, writing, roof.
-const PX = 34, PY = 24, FLOOR = 13, SLAB = .8;
+// site and entrance, design, history, planning, marine biology, the floor that was not read, spatial media, writing, roof.
+const PX = 34, PY = 24, FLOOR = 11.5, SLAB = .8;
 const level = n => { BASE = [0, 0, n * FLOOR]; };
 function storey(walls = true) {                      // slab, two cut back walls with hatching and windows, four columns, the core
   add(rect(0, 0, PX, PY, -SLAB), THIN); add(rect(0, 0, PX, PY, 0), HEAVY); for (const [x, y] of [[0, PY], [PX, PY], [PX, 0]]) line([x, y, -SLAB], [x, y, 0]);
@@ -172,16 +173,33 @@ add(rect(9, 7, 25, 19, 0)); add(rect(9, 7, 25, 19, .5), HEAVY); for (const [x, y
     add(rect(x, y, x + 2.6, y + 2.6, .5), THIN); add(rect(x, y, x + 2.6, y + 2.6, .5 + h)); for (const [a, b] of [[x,y],[x+2.6,y],[x+2.6,y+2.6],[x,y+2.6]]) line([a, b, .5], [a, b, .5 + h], THIN); } }
 callout([22, 13, 4], ['URBAN PLANNING'], null, -10);
 
-// ---------- level 4. NOT READ: an empty storey, only its corners ----------
-level(4);
+// ---------- level 4. MARINE BIOLOGY: a glass tank with jellyfish, fish and weed ----------
+level(4); storey();
+{ const x0 = 5, y0 = 6, x1 = 25, y1 = 19, top = 8.4, water = 7.2;
+  fill([[x0, y1, 0], [x1, y1, 0], [x1, y1, water], [x0, y1, water]], ACCENT.marine, .22); fill(rect(x0, y0, x1, y1, water), ACCENT.marine, .38);
+  add(rect(x0, y0, x1, y1, 0), HEAVY); add(rect(x0, y0, x1, y1, top)); for (const [x, y] of [[x0,y0],[x1,y0],[x1,y1],[x0,y1]]) line([x, y, 0], [x, y, top]);
+  add(rect(x0, y0, x1, y1, water), THIN); for (let i = 0; i < 6; i++) line([x0 + 1.5 + i * 3.2, y1, water - .5 - (i % 2) * .5], [x0 + 3.3 + i * 3.2, y1, water - .5 - (i % 2) * .5], {w: .6, a: .6});   // water line
+  const jelly = (cx, cy, cz, r, ph) => t => { const z = cz + Math.sin(t * .7 + ph) * .7, k = 1 + Math.sin(t * 1.4 + ph) * .12, o = [];
+    for (let i = 0; i <= 14; i++) { const a = Math.PI * (1 - i / 14); o.push([cx + Math.cos(a) * r * k, cy, z + Math.sin(a) * r * .8 / k]); }
+    for (let j = 0; j < 5; j++) { const x = cx + r * k * (1 - j / 2); o.push([x, cy, z]); for (let i = 1; i <= 6; i++) o.push([x + Math.sin(i * 1.1 + t * 1.2 + j + ph) * .28 * i / 3, cy, z - i * r * .34]); for (let i = 5; i >= 0; i--) o.push([x + Math.sin(i * 1.1 + t * 1.2 + j + ph) * .28 * i / 3, cy, z - i * r * .34]); }
+    return o; };
+  const fish = (cy, cz, ph, sp) => t => { const u = t * sp + ph, cx = 15 + Math.sin(u) * 7, d = Math.cos(u) >= 0 ? 1 : -1, z = cz + Math.sin(u * 2.3) * .3, q = (f, h) => [cx + d * f, cy, z + h];
+    return [q(-1.5, .5), q(-.9, 0), q(-.3, .38), q(.5, .28), q(1.1, 0), q(.5, -.28), q(-.3, -.38), q(-.9, 0), q(-1.5, -.5)]; };
+  for (const f of [jelly(10, 10, 5.2, 2.2, 0), jelly(19, 15, 4.6, 1.6, 2), jelly(21.5, 9, 5.6, 1.1, 4)]) add(f(0), KNOWN, {live: f});
+  for (const f of [fish(13, 2.4, 0, .22), fish(16.5, 3.4, 2.2, .17), fish(11, 5.8, 4, .26)]) add(f(0), THIN, {live: f});
+  for (const [x, y, h] of [[7, 16, 3.4], [8, 15.4, 2.4], [23, 12, 2.8]]) { const weed = t => { const o = []; for (let i = 0; i <= 10; i++) o.push([x + Math.sin(i * .7 + t * .9 + x) * .35 * i / 5, y, i / 10 * h]); return o; }; add(weed(0), THIN, {live: weed}); } }
+callout([25, 12, 5], ['MARINE BIOLOGY'], null, -6);
+
+// ---------- level 5. NOT READ: an empty storey, only its corners ----------
+level(5);
 { const g = 4.5, z1 = FLOOR - SLAB;
   for (const [x, dx] of [[0, 1], [PX, -1]]) for (const [y, dy] of [[0, 1], [PY, -1]]) for (const [z, dz] of [[0, 1], [z1, -1]]) {
     const st = z ? KNOWN : HEAVY; line([x + dx * g, y, z], [x, y, z], st); line([x, y, z], [x, y + dy * g, z], st); line([x, y, z], [x, y, z + dz * g * .7], KNOWN); }
   line([0, 0], [PX, PY], {w: .6, a: .3}); line([PX, 0], [0, PY], {w: .6, a: .3}); }
 callout([17, 12, 3], ['NOT READ'], null, -6);
 
-// ---------- level 5. SPATIAL COMPUTING, IMMERSIVE MEDIA, AUDIO: a perspective set-up inside rings of sound ----------
-level(5); storey();
+// ---------- level 6. SPATIAL COMPUTING, IMMERSIVE MEDIA, AUDIO: a perspective set-up inside rings of sound ----------
+level(6); storey();
 for (let i = 0; i < 7; i++) add(ring(SP.x, SP.y, 1.5 + i * 1.6), {w: 1}, {col: ACCENT.spatial, live: t => ring(SP.x, SP.y, 1.5 + (i * 1.6 + t * .6) % 11.2), fade: t => 1 - ((i * 1.6 + t * .6) % 11.2) / 11.2 * Math.min(1, t / 5) * .85});
 add(ring(SP.x, SP.y, .7, .7, 0, 16)); line([SP.x - 1.3, SP.y], [SP.x + 1.3, SP.y]); line([SP.x, SP.y - 1.3], [SP.x, SP.y + 1.3]);
 line([SP.x, SP.y + 4], [SP.x, PP - 4], CL);
@@ -192,8 +210,8 @@ for (const [x, z] of [[-8, 0], [8, 0], [8, 8], [-8, 8]]) line([SP.x + x, PP, z],
 for (const dx of [-11, 11]) { const x = SP.x + dx, y = SP.y + 3; line([x, y, 0], [x, y, 4.4], THIN); wallSeg(x - .8, y - .8, x + .8, y + .8, 4.4, 6.2, false); add(ring(x, y, 1.1, 1.1, 0, 16), THIN); }
 callout([SP.x + 4, SP.y - 3, 0], ['SPATIAL COMPUTING', 'IMMERSIVE MEDIA · SPATIAL AUDIO'], null, -14);
 
-// ---------- level 6. WRITING: a desk with a ruled sheet, a seat, a bookshelf ----------
-level(6); storey();
+// ---------- level 7. WRITING: a desk with a ruled sheet, a seat, a bookshelf ----------
+level(7); storey();
 wallSeg(8, 10, 19, 16.5, 2.6, 2.9, false); legs(8, 10, 19, 16.5, 2.6);
 fill(rect(10, 11.2, 16, 15.4, 2.9), ACCENT.writing, .9); add(rect(10, 11.2, 16, 15.4, 2.9));
 for (let i = 0; i < 5; i++) { const y = 11.8 + i * .75; line([10.6, y, 2.9], [15.4, y, 2.9], {w: .6}, {col: '#fff'}); line([10.6, y + .28, 2.9], [15.4 - (i % 3) * 1.1, y + .28, 2.9], {w: .6}, {col: '#fff'}); }
@@ -201,8 +219,8 @@ add(rect(21, 12, 23.6, 14.6, 0), THIN); add(rect(21, 12, 23.6, 14.6, 1.7)); for 
 wallSeg(2, .3, 20, 2.3, 0, 7.6, false); for (const z of [1.3, 2.6, 3.9, 5.2, 6.5]) line([2, 2.3, z], [20, 2.3, z], THIN); for (let i = 0; i < 16; i++) for (const z of [2.6, 3.9, 5.2]) line([2.6 + i * 1.1, 2.3, z], [2.6 + i * 1.1, 2.3, z + 1.1 - ((i + z * 10) % 3) * .2], THIN);
 callout([15, 13, 2.9], ['WRITING', 'VISUAL STORYTELLING'], null, -10);
 
-// ---------- level 7. the roof: photography (a view marker with its cone of view), a mast, the lifted roof frame ----------
-level(7);
+// ---------- level 8. the roof: photography (a view marker with its cone of view), a mast, the lifted roof frame ----------
+level(8);
 add(rect(0, 0, PX, PY, -SLAB), THIN); add(rect(0, 0, PX, PY, 0), HEAVY); for (const [x, y] of [[0, PY], [PX, PY], [PX, 0]]) line([x, y, -SLAB], [x, y, 0]);
 add(rect(1, 1, PX - 1, PY - 1, 0), THIN);
 add(ring(10, 15, 1.8, 1.8, 0, 24)); fill([[11.2, 13.8], [8.6, 13.4], [10.4, 11.6]], '#000', 1); line([10, 15], [22, 2], THIN); line([10, 15], [2, 4], THIN);
