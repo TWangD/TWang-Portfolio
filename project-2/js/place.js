@@ -8,7 +8,7 @@
 // Things to change are at the top: timing, colours, and the line styles.
 
 const DRAW_SECONDS = 90;          // how long the drawing takes to draft itself (it runs once, then stays)
-const COLOUR = '#e5482b';         // the one colour of the page: the flowing shape behind the tower
+const COLOUR = '#c6cbd0';         // the flowing shape behind the tower: a quiet darker silver (red was too loud)
 const PAPER = '#fff';             // things picked out in white on each floor
 const ACCENT = {design: PAPER, history: PAPER, ecology: PAPER, justice: PAPER, spatial: '#000', marine: PAPER, writing: PAPER};
 const KNOWN = {w: 1.15};                          // ordinary solid line
