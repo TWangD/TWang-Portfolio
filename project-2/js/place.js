@@ -42,11 +42,11 @@ const line = (a, b, s, e) => add([a, b], s, e);
 // at = the point on the element [x, y, height]; side = 'L' or 'R' column; dy moves the text up or down from that point.
 const COL = {L: 96, R: 1196, width: 310};
 function callout(at, head, body, side, dy = 0) {
-  const a = P(at[0] + BASE[0], at[1] + BASE[1], (at[2] || 0) + BASE[2]), y = a[1] + dy, dot = [];
+  const a = P(at[0] + BASE[0], at[1] + BASE[1], (at[2] || 0) + BASE[2]), y = a[1], dot = [];   // leaders are level: the heading sits at the height of its point (dy is no longer used)
   const end = side === 'R' ? COL.R - 14 : COL.L + COL.width + 14, sh = side === 'R' ? end - 50 : end + 50;
   for (let i = 0; i <= 12; i++) { const t = i / 12 * Math.PI * 2; dot.push([a[0] + Math.cos(t) * 3, a[1] + Math.sin(t) * 3]); }
   add(dot, KNOWN, {fill: '#000', fa: 1, screen: true});
-  add([a, [sh, y], [end, y]], {w: .9}, {screen: true});
+  add([a, [end, y]], {w: .9}, {screen: true});
   marks.push({head, body, x: COL[side], y, cost: 120, group: GROUP});
 }
 function note(at, text, dx, dy) {                    // a small label beside something on the site
