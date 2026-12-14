@@ -102,14 +102,6 @@ function storey(walls = true) {                      // slab, two cut back walls
   for (const [x, y] of [[0, PY - 1], [PX - 1, PY - 1], [PX - 1, 0]]) { add(rect(x, y, x + 1, y + 1, 0)); for (const [a, c] of [[x, y], [x + 1, y], [x + 1, y + 1], [x, y + 1]]) line([a, c, 0], [a, c, FLOOR - SLAB], THIN); }
   add(rect(27, 1, 32, 6, 0)); line([27, 1], [32, 6], THIN); line([32, 1], [27, 6], THIN); for (const [x, y] of [[27, 6], [32, 6], [32, 1]]) line([x, y, 0], [x, y, FLOOR - SLAB], {w: .6, a: .4});   // lift and stair core
 }
-function levelMark(n) {                              // level marker beside the tower: leader, target
-  const z = n * FLOOR, c = P(-9, PY + 9, z), r = 7, o = []; BASE = [0, 0, 0];
-  line([0, PY, z], [-9, PY + 9, z], THIN); line([-12, PY + 12, z], [-9, PY + 9, z]);
-  for (let i = 0; i <= 28; i++) { const a = i / 28 * Math.PI * 2; o.push([c[0] + Math.cos(a) * r, c[1] + Math.sin(a) * r]); }
-  add([[c[0], c[1]], [c[0] + r, c[1]], ...o.slice(0, 8), [c[0], c[1]]], KNOWN, {fill: '#000', fa: 1, screen: true});
-  add([[c[0], c[1]], [c[0] - r, c[1]], ...o.slice(14, 22), [c[0], c[1]]], KNOWN, {fill: '#000', fa: 1, screen: true});
-  add(o, KNOWN, {screen: true});
-}
 
 // ---------- 0. the site: grid, contours and spot levels, trees, water, planter ----------
 for (const x of [0, PX]) { line([x, -20], [x, 46], CL); bubble(x, -21.9); }
@@ -198,10 +190,6 @@ add(ring(10, 15, 1.8, 1.8, 0, 24)); fill([[11.2, 13.8], [8.6, 13.4], [10.4, 11.6
 line([29.5, 3.5, 0], [29.5, 3.5, 22]); line([29.5, 3.5, 0], [29.5, 3.5, 30], CL); for (const z of [14, 18, 22]) line([28, 3.5, z], [31, 3.5, z], THIN);
 { const z = 6, st = {w: .7, a: .55}; add(rect(-2, -2, PX + 2, PY + 2, z), {w: 1, a: .8}); for (let x = 4; x < PX; x += 6) line([x, -2, z], [x, PY + 2, z], st);
   for (const [x, y] of [[-2, PY + 2], [PX + 2, PY + 2], [PX + 2, -2]]) line([x, y, 0], [x, y, z], {w: .7, a: .55, dash: [5, 5]}); }
-
-// ---------- level markers beside the tower ----------
-for (let n = 0; n <= 7; n++) levelMark(n);
-line([-9, PY + 9, 0], [-9, PY + 9, 7 * FLOOR], THIN);
 
 // ---------- timing: marks are drafted one after another ----------
 { let total = 0; for (const m of marks) total += m.cost; let t = 0; for (const m of marks) { m.t0 = t / total * DRAW_SECONDS; t += m.cost; m.t1 = t / total * DRAW_SECONDS; } }
