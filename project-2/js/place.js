@@ -181,7 +181,6 @@ function spiral(floors, reach) {                      // a spiral stair in its o
 const outside = up => flight([PX + 1, up ? 22 : 2, 0], [PX + 1, up ? 2 : 22, FLOOR], [2.6, 0], 24);   // the stair on the outside of the tower, one flight per floor
 
 GROUP = 99;
-marks.push({head: '295 CHATS', body: 'I scanned the titles of 295 chats from 2023–2026 and read several closely. What follows is an impression drawn from patterns.', x: 1196, y: 150, cost: 120, group: 99});
 GROUP = -1;
 
 // ---------- 0. the site: grid, contours and spot levels, trees, water, planter ----------

@@ -25,3 +25,10 @@ html{overflow-x:hidden}
  .word{top:56px}
  .key{bottom:20px}
 }
+
+/* The machine's description, under the title on the left. It scrolls inside its own box when the text is longer than the space. */
+.read{position:absolute;z-index:2;left:3.33vw;top:14.6vw;width:27vw;max-height:19.2vw;overflow-y:auto;-webkit-mask-image:linear-gradient(#000 82%,transparent);mask-image:linear-gradient(#000 82%,transparent);padding-bottom:2.4vw;box-sizing:border-box;padding-right:1vw;font:400 clamp(11px,.875vw,17px)/1.42 var(--body);color:#000;scrollbar-width:thin;scrollbar-color:#000 transparent;outline:0}
+.read p{margin:0 0 .8em}
+.read h2{margin:1.3em 0 .5em;font:600 clamp(9px,.69vw,13px)/1 var(--body);letter-spacing:.12em;text-transform:uppercase}
+.read::-webkit-scrollbar{width:3px}.read::-webkit-scrollbar-thumb{background:#000}
+@media (max-width:700px){.read{width:60vw;max-height:30vw}}
