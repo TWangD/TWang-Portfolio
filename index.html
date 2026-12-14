@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>GMDP-549A-01.26FA</title>
-<meta name="description" content="Work for GMDP-549A-01.26FA.">
+<title>TWang Portfolio</title>
+<meta name="description" content="TWang Portfolio: work for GMDP-549A-01 and GMDP-504-01.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@300;600&family=Inter+Tight:wght@400;600&display=swap" rel="stylesheet">
@@ -15,7 +15,7 @@ html,body{margin:0;min-height:100%}
 html{overflow-x:clip}
 body{color:#000;font:400 16px/1.4 "Inter Tight","Helvetica Neue",Arial,sans-serif;padding:clamp(24px,4vw,64px);min-height:100vh;
  background:repeating-linear-gradient(90deg,rgba(255,255,255,.55) 0 1px,transparent 1px 3px,rgba(0,0,0,.022) 3px 4px,transparent 4px 7px),linear-gradient(115deg,#fff,#e9ebed 30%,#fff 50%,#e2e4e6 72%,#fafbfb) #eceef0}
-h1{margin:0;font:600 clamp(44px,7.4vw,112px)/.88 "Big Shoulders Display","Arial Narrow",sans-serif;letter-spacing:.005em;text-transform:uppercase}
+.course-h{margin:0;font:600 clamp(44px,7.4vw,112px)/.88 "Big Shoulders Display","Arial Narrow",sans-serif;letter-spacing:.005em;text-transform:uppercase}
 .bar{height:2.5px;background:#000;margin:clamp(14px,1.6vw,22px) 0 clamp(28px,4vw,56px)}
 /* The jellyfish fill the whole window behind the page. js/jellyfish.js draws them live. */
 #jellies{position:fixed;inset:0;width:100%;height:100%;display:block;z-index:-1;pointer-events:none}
@@ -30,28 +30,32 @@ a.card:hover img,a.card:focus-visible img{transform:scale(1.03)}
 a.card:focus-visible{outline:0}
 .card.empty{color:rgba(0,0,0,.28)}
 .card.empty .thumb{border-style:dashed;background:none}
-.also{margin-top:clamp(40px,6vw,88px)}
-.also h2{margin:0 0 10px;font:600 11px/1 "Inter Tight",sans-serif;letter-spacing:.12em;text-transform:uppercase}
-.also .rule{height:1px;background:#000;margin-bottom:clamp(20px,2.4vw,32px)}
+.course+.course{margin-top:clamp(56px,8vw,120px)}
+.sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 @media (prefers-reduced-motion:reduce){.thumb img{transition:none}}
 </style>
 </head>
 <body>
-<h1>GMDP-549A-01.26FA</h1>
-<div class="bar"></div>
+<h1 class="sr-only">TWang Portfolio</h1>
 <canvas id="jellies" role="img" aria-label="A jellyfish drawn as a moving technical drafting: a pleated bell seen from below with its frilled oral arms hanging as one column and loose tentacles around it. Behind it, very faintly, more jellyfish drift, the largest arching across the whole page and off its edges."></canvas>
-<main class="grid">
+<main>
+<section class="course" aria-labelledby="c549">
+ <h2 class="course-h" id="c549">GMDP-549A-01</h2>
+ <div class="bar"></div>
+ <div class="grid">
  <a class="card" href="project-1/"><span class="thumb"><img style="object-position:0 50%" src="thumbs/project-1.jpg" alt="Castaic Lake motion poster" width="1280" height="720"></span><span class="cap"><b>01</b>Project 1</span></a>
  <div class="card empty" aria-hidden="true"><span class="thumb"></span><span class="cap"><b>02</b></span></div>
  <a class="card" href="project-3/"><span class="thumb"><img src="thumbs/project-3.jpg" alt="Index / Instruction poster" width="1280" height="720"></span><span class="cap"><b>03</b>Project 3</span></a>
-</main>
-<section class="also" aria-labelledby="also-h">
- <h2 id="also-h">Other courses</h2>
- <div class="rule"></div>
- <div class="grid">
-  <a class="card" href="gmdp-504/"><span class="thumb"><img src="thumbs/gmdp-504.jpg" alt="Exploded drawing of the Hasselblad 907X, CFV 100C and 500C/M" width="1280" height="720"></span><span class="cap"><b>504</b>GMDP 504 Research paper</span></a>
  </div>
 </section>
+<section class="course" aria-labelledby="c504">
+ <h2 class="course-h" id="c504">GMDP-504-01</h2>
+ <div class="bar"></div>
+ <div class="grid">
+  <a class="card" href="gmdp-504/"><span class="thumb"><img src="thumbs/gmdp-504.jpg" alt="Exploded drawing of the Hasselblad 907X, CFV 100C and 500C/M" width="1280" height="720"></span><span class="cap"><b>01</b>Research paper</span></a>
+ </div>
+</section>
+</main>
 <script src="js/jellyfish.js?v=23"></script>
 </body>
 </html>
