@@ -120,11 +120,16 @@ footer{border-top:1px solid #000;padding:18px 0 48px;display:flex;justify-conten
 
  <div class="sim">
   <div class="bar"><span class="label">Simulator · new classmate versions, step by step</span><a class="label" href="../simulator/index.html" style="color:#000">Open full screen</a></div>
-  <iframe src="../simulator/index.html" title="Instruction drawing simulator" loading="lazy"></iframe>
+  <iframe src="../simulator/index.html" title="Instruction drawing simulator" ></iframe>
  </div>
 </section>
 
 <footer><span class="label">Index · P3 Drawing Systems</span><span class="label">GMDP-549A-01.26FA Project 3</span></footer>
 </div>
+<script>
+/* The simulator frame grows to its content so nothing is cut off. */
+{const f=document.querySelector('.sim iframe'),fit=()=>{try{f.style.height=f.contentDocument.documentElement.scrollHeight+2+'px'}catch(e){}};
+f.addEventListener('load',()=>{fit();new ResizeObserver(fit).observe(f.contentDocument.body)});addEventListener('resize',fit)}
+</script>
 </body>
 </html>
