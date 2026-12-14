@@ -98,14 +98,34 @@ function shrub(x, y, r, z) { const o = []; for (let i = 0; i <= 40; i++) { const
 function tick(x, y) { line([x - .8, y + .8], [x + .8, y - .8]); }                                    // dimension tick
 function bubble(x, y) { add(ring(x, y, 1.9, 1.9, 0, 28)); }                                            // grid bubble
 const POND = {x: 36, y: 52, rx: 7.5, ry: 4.8}, SP = {x: 17, y: 17}, PP = 6;   // pond; station point and picture plane of the perspective set-up
-function fishPts(i, time) {                          // a fish circling the pond
-  const a = i * 2.3 + time * (.10 + i * .025), rx = POND.rx * (.42 + i * .13), ry = POND.ry * (.42 + i * .13);
+const FISH_TOP = [[-1.8,.38],[-1.25,.05],[-.5,.2],[.1,.3],[.35,.62],[.6,.28],[1.05,.17],[1.45,0],[1.05,-.17],[.6,-.28],[.35,-.62],[.1,-.3],[-.5,-.2],[-1.25,-.05],[-1.8,-.38],[-1.55,0],[-1.8,.38]];   // a fish from above: body, side fins, forked tail
+const FISH_SIDE = [[-1.8,.6],[-1.3,.07],[-.7,.3],[-.2,.42],[.1,.78],[.55,.42],[1.05,.2],[1.45,0],[1.05,-.2],[.5,-.36],[.25,-.66],[-.1,-.4],[-.7,-.26],[-1.3,-.07],[-1.8,-.6],[-1.55,0],[-1.8,.6]];        // and from the side: back fin, belly fin, tail
+function fishPts(i, time) {                          // a fish circling the pond, its tail beating
+  const a = i * 2.3 + time * (.10 + i * .025), rx = POND.rx * (.36 + i * .13), ry = POND.ry * (.36 + i * .13);
   const cx = POND.x + Math.cos(a) * rx, cy = POND.y + Math.sin(a) * ry;
   let tx = -Math.sin(a) * rx, ty = Math.cos(a) * ry; const n = Math.hypot(tx, ty); tx /= n; ty /= n;
-  const q = (f, s) => [cx + tx * f - ty * s, cy + ty * f + tx * s, 0];
-  return [q(-1.5, .5), q(-.9, 0), q(-.3, .38), q(.5, .28), q(1.1, 0), q(.5, -.28), q(-.3, -.38), q(-.9, 0), q(-1.5, -.5)];
+  return FISH_TOP.map(([f, w]) => { const k = w + (f < 0 ? Math.sin(time * 3 + i * 2) * .2 * -f : 0); return [cx + tx * f - ty * k, cy + ty * f + tx * k, 0]; });
 }
-
+function tree(x, y, r, h) {                          // a tree as it stands: tapering trunk, boughs, and a rounded crown of uneven foliage
+  const s = x * 1.7 + y, zc = h * .66, hc = h * .36;
+  for (const d of [-.3, .3]) add([[x + d * 1.7, y, 0], [x + d, y, h * .15], [x + d * .6, y, h * .36]]);
+  for (let i = 0; i < 6; i++) { const a = i / 6 * Math.PI * 2 + s, k = .5 + .3 * Math.abs(Math.sin(i * 1.9 + s)); add([[x, y, h * .28], [x + Math.cos(a) * r * k * .45, y + Math.sin(a) * r * k * .45, h * .42], [x + Math.cos(a) * r * k, y + Math.sin(a) * r * k, h * (.5 + .06 * (i % 3))]], THIN); }
+  for (let k = 0; k < 9; k++) { const u = (k + .7) / 9.6, rr = r * Math.sin(Math.PI * u) ** .6 * (.92 + .1 * Math.sin(k * 2.1 + s)), o = [];
+    for (let i = 0; i <= 54; i++) { const a = i / 54 * Math.PI * 2, w = 1 + .06 * Math.sin(a * 5 + k * 1.9 + s) + .05 * Math.sin(a * 11 + k + s * 2); o.push([x + Math.cos(a) * rr * w, y + Math.sin(a) * rr * w, zc - hc + 2 * hc * u]); }
+    add(o, {w: .6, a: .5}); }
+  for (const g of SIL) { const o = []; for (let i = 0; i <= 60; i++) { const u = i / 60 * Math.PI * 2, w = 1 + .06 * Math.sin(u * 9 + s) + .04 * Math.sin(u * 17 + s * 3); o.push([x + Math.cos(g) * Math.cos(u) * r * w, y + Math.sin(g) * Math.cos(u) * r * w, zc + Math.sin(u) * hc * w]); } add(o); break; }
+}
+function plant(x, y, z, h, s) {                      // a plant: long leaves arching out of one crown
+  for (let i = 0; i < 7; i++) { const a = i / 7 * Math.PI * 2 + s, l = h * (.5 + .25 * Math.abs(Math.sin(i * 2.3 + s))), up = h * (.75 + .3 * Math.sin(i * 1.7 + s)), c = Math.cos(a), n = Math.sin(a);
+    add([[x, y, z], [x + c * l * .25, y + n * l * .25, z + up * .7], [x + c * l * .7, y + n * l * .7, z + up], [x + c * l, y + n * l, z + up * .8]], THIN); }
+}
+function island(x, y, z, r, s, top) {                // a piece of ground adrift beside the tower, with whatever stands on it
+  const keep = BASE; BASE = [x, y, z];
+  const edge = (k, zz, wob) => { const o = []; for (let i = 0; i <= 36; i++) { const a = i / 36 * Math.PI * 2, w = 1 + wob * Math.sin(a * 3 + s) + wob * .6 * Math.sin(a * 7 + s * 2); o.push([Math.cos(a) * r * k * w, Math.sin(a) * r * k * w, zz]); } return o; };
+  fill(edge(1, 0, .08), PAPER, .9); add(edge(1, 0, .08), HEAVY); add(edge(.8, -r * .5, .12), THIN); add(edge(.5, -r * 1.1, .16), THIN); add(edge(.22, -r * 1.7, .2), THIN);
+  for (let i = 0; i < 9; i++) { const a = i / 9 * Math.PI * 2 + s, q = (k, d, zz) => [Math.cos(a + d) * r * k, Math.sin(a + d) * r * k, zz]; add([q(1, 0, 0), q(.8, .2, -r * .5), q(.5, -.1, -r * 1.1), q(.22, .3, -r * 1.7), [0, 0, -r * 2.2]], THIN); }
+  if (top) top(); BASE = keep;
+}
 // ---------- the tower ----------
 // A plate of 34 x 24 on every floor, floors FLOOR apart. From the ground up:
 // site and entrance, design, history, planning, marine biology, spatial media, writing, and an open top floor.
@@ -164,26 +184,24 @@ marks.push({head: '295 CHATS', body: 'I scanned the titles of 295 chats from 202
 GROUP = -1;
 
 // ---------- 0. the site: grid, contours and spot levels, trees, water, planter ----------
-for (const x of [0, PX]) { line([x, -20], [x, 46], CL); bubble(x, -21.9); }
-for (const y of [0, PY]) { line([-20, y], [56, y], CL); bubble(-21.9, y); }
 for (let c = 0; c < 7; c++) { const o = []; for (let x = -110; x <= 120; x += 2) o.push([x + c * 6, x * -.55 + c * 15 - 20 + 5 * Math.sin(x * .07 + c * 1.3)]); add(o, {w: .6, a: .3}); }
-for (const [x, y] of [[-14, 12], [46, 8], [-40, 48], [60, 40], [20, 44], [-52, 20]]) { line([x - .9, y], [x + .9, y], THIN); line([x, y - .9], [x, y + .9], THIN); }
-treeSym(-14, 2, 4.4, 14); treeSym(48, 22, 3.6, 10); treeSym(66, 4, 2.8, 7);
-// fishing: water, drawn with a water hatch, and a section line cut through it
-add(ring(POND.x, POND.y, POND.rx, POND.ry, 0, 60, .04, 1)); add(ring(POND.x, POND.y, POND.rx + .8, POND.ry + .8, 0, 60, .04, 1), THIN);
-for (let j = -3; j <= 3; j++) { const y = POND.y + j * 1.15, w = POND.rx * Math.sqrt(Math.max(0, 1 - (j * 1.15 / POND.ry) ** 2)) - 1; for (let x = POND.x - w + (j % 2 ? .8 : 0); x < POND.x + w - 1.2; x += 3.1) line([x, y], [x + 1.7, y], {w: .6, a: .55}); }
-for (let i = 0; i < 3; i++) add(fishPts(i, 0), THIN, {live: t => fishPts(i, t)});
-line([POND.x - 12, POND.y], [POND.x + 12, POND.y], {w: 1.4, dash: [16, 4, 3, 4]});
-for (const sx of [-1, 1]) { const x = POND.x + sx * 13.8; add(ring(x, POND.y, 1.8, 1.8, 0, 24)); fill([[x - 1.8, POND.y], [x + 1.8, POND.y], [x, POND.y - 3]], '#000', 1); }
-// gardening: a planter with shrubs
-wallSeg(42, 32, 53, 36.5, 0, 1.3, false); for (const [x, y, r] of [[44.2, 34.2, 1.3], [47.5, 34, 1.5], [50.8, 34.4, 1.2]]) shrub(x, y, r, 1.3);
+tree(-16, 26, 5, 15); tree(50, 22, 4.2, 12); tree(66, 4, 3.4, 9);
+// angling: water with an uneven bank, ripples, stones, reeds, fish, and a jetty with a rod left on it
+{ const bank = k => { const o = []; for (let i = 0; i <= 72; i++) { const a = i / 72 * Math.PI * 2, w = 1 + .09 * Math.sin(a * 3 + 1) + .05 * Math.sin(a * 7 + 2); o.push([POND.x + Math.cos(a) * POND.rx * w * k, POND.y + Math.sin(a) * POND.ry * w * k, 0]); } return o; };
+  add(bank(1)); add(bank(1.09), THIN); add(bank(.9), {w: .6, a: .4});
+  for (const [x, y] of [[33, 51], [39.5, 53.5]]) for (const r of [.6, 1.2, 1.9]) add(ring(x, y, r, r * .9, 0, 24), {w: .6, a: .6 - r * .2});
+  for (const [x, y, r] of [[28.4, 54.6, .9], [29.7, 55.8, .6], [43.8, 49.3, .8], [42.7, 48.3, .5]]) { add(ring(x, y, r, r * .8, 0, 9, .12, x)); add(ring(x, y, r * .6, r * .5, .5, 9, .12, x), THIN); }
+  for (const [x, y] of [[29.8, 48.9], [31.1, 48.2], [41.6, 56], [42.8, 55.3], [28.9, 52.6]]) for (let i = 0; i < 5; i++) { const dx = (i - 2) * .28, h = 1.3 + ((i * 7 + Math.round(x * 3)) % 5) * .25, lean = (i - 2) * .16; add([[x + dx, y, 0], [x + dx + lean * .4, y, h * .6], [x + dx + lean, y, h]], THIN); if (i % 2 == 0) line([x + dx + lean, y, h], [x + dx + lean, y, h + .45], {w: 1.8}); }
+  for (let i = 0; i < 3; i++) add(fishPts(i, 0), THIN, {live: t => fishPts(i, t)});
+  add(rect(35, 54, 37.2, 60, .6)); for (let y = 54.6; y < 60; y += .6) line([35, y, .6], [37.2, y, .6], THIN); for (const [x, y] of [[35, 54], [37.2, 54], [35, 57], [37.2, 57], [35, 60], [37.2, 60]]) line([x, y, 0], [x, y, .6]);
+  add([[36.6, 55.8, .7], [35.4, 54.2, 3], [34.2, 52.7, 4.6], [33.2, 51.5, 5.2]]); line([33.2, 51.5, 5.2], [33, 51, 0], THIN); add(ring(33, 51, .22, .22, .15, 8)); }
+// horticulture: a raised bed with plants, and canes tied for climbers
+wallSeg(42, 32, 53, 36.5, 0, 1.3, false); add(rect(42.4, 32.4, 52.6, 36.1, 1.1), THIN);
+for (let i = 0; i < 5; i++) for (const y of [33.4, 35.2]) plant(43.4 + i * 1.6 + (y > 34 ? .5 : 0), y, 1.1, 1.7 + ((i * 3 + (y > 34 ? 1 : 0)) % 4) * .35, i * 2.1 + y);
+{ const top = [51.6, 34.3, 5.6]; for (const [x, y] of [[50.8, 33.2], [52.3, 34.2], [51, 35.6]]) line([x, y, 1.1], top); const o = []; for (let i = 0; i <= 40; i++) { const u = i / 40, a = u * 5 * Math.PI; o.push([51.6 + Math.cos(a) * .9 * (1 - u), 34.3 + Math.sin(a) * .9 * (1 - u), 1.1 + u * 4.3]); } add(o, THIN); }
 note([POND.x - 5, POND.y], 'ANGLING', -110, 30); note([47.5, 34.2, 1.3], 'HORTICULTURE', 90, 30);
 marks.push({head: 'THE PLACE-CENTERED MAKER', body: 'Someone who notices how spaces, objects, and systems shape people’s feelings and daily lives, then tries to make them more meaningful, useful, and connected to their surroundings.', x: COL.R, y: levelY(0) + 330, cost: 120, group: -1});
-// dimension strings, north arrow, graphic scale
-line([0, 32], [PX, 32]); for (const x of [0, PX]) { line([x, PY + 1.5], [x, 33.6], THIN); tick(x, 32); }
-line([42, 0], [42, PY]); for (const y of [0, PY]) { line([PX + 1.5, y], [43.6, y], THIN); tick(42, y); }
 add(ring(62, 46, 3.6, 3.6, 0, 36)); fill([[62, 42.4], [63.7, 48.4], [62, 47.2], [60.3, 48.4]], '#000', 1); line([62, 41], [62, 51], THIN);
-for (let i = 0; i < 4; i++) { if (i % 2 == 0) fill(rect(6 + i * 6, 48, 12 + i * 6, 49.2), '#000', 1); add(rect(6 + i * 6, 48, 12 + i * 6, 49.2)); }
 
 // ---------- level 0. COMMUNITIES: the open ground floor, a door, a round table with seats ----------
 level(0);
@@ -237,15 +255,19 @@ level(4); roundFloor(15, 7);
   fill([[x0, y1, 0], [x1, y1, 0], [x1, y1, water], [x0, y1, water]], ACCENT.marine, .22); fill(rect(x0, y0, x1, y1, water), ACCENT.marine, .38);
   add(rect(x0, y0, x1, y1, 0), HEAVY); add(rect(x0, y0, x1, y1, top)); for (const [x, y] of [[x0,y0],[x1,y0],[x1,y1],[x0,y1]]) line([x, y, 0], [x, y, top]);
   add(rect(x0, y0, x1, y1, water), THIN); for (let i = 0; i < 6; i++) line([x0 + 1.5 + i * 3.2, y1, water - .5 - (i % 2) * .5], [x0 + 3.3 + i * 3.2, y1, water - .5 - (i % 2) * .5], {w: .6, a: .6});   // water line
-  const jelly = (cx, cy, cz, r, ph) => t => { const z = cz + Math.sin(t * .7 + ph) * .7, k = 1 + Math.sin(t * 1.4 + ph) * .12, o = [];
-    for (let i = 0; i <= 14; i++) { const a = Math.PI * (1 - i / 14); o.push([cx + Math.cos(a) * r * k, cy, z + Math.sin(a) * r * .8 / k]); }
-    for (let j = 0; j < 5; j++) { const x = cx + r * k * (1 - j / 2); o.push([x, cy, z]); for (let i = 1; i <= 6; i++) o.push([x + Math.sin(i * 1.1 + t * 1.2 + j + ph) * .28 * i / 3, cy, z - i * r * .34]); for (let i = 5; i >= 0; i--) o.push([x + Math.sin(i * 1.1 + t * 1.2 + j + ph) * .28 * i / 3, cy, z - i * r * .34]); }
-    return o; };
-  const fish = (cy, cz, ph, sp) => t => { const u = t * sp + ph, cx = 15 + Math.sin(u) * 7, d = Math.cos(u) >= 0 ? 1 : -1, z = cz + Math.sin(u * 2.3) * .3, q = (f, h) => [cx + d * f, cy, z + h];
-    return [q(-1.5, .5), q(-.9, 0), q(-.3, .38), q(.5, .28), q(1.1, 0), q(.5, -.28), q(-.3, -.38), q(-.9, 0), q(-1.5, -.5)]; };
-  for (const f of [jelly(10, 10, 5.2, 2.2, 0), jelly(19, 15, 4.6, 1.6, 2), jelly(21.5, 9, 5.6, 1.1, 4)]) add(f(0), KNOWN, {live: f});
+  const jelly = (cx, cy, cz, r, ph) => {              // a jellyfish in the round: a pulsing bell, a scalloped rim, fine tentacles and frilled arms
+    const beat = t => { const p = Math.sin(t * 1.4 + ph); return {z: cz + Math.sin(t * .7 + ph) * .6, k: 1 + p * .1, h: r * .78 * (1 - p * .12)}; }, len = Math.min(r * 2.6, cz - .7);
+    const L = (f, st = KNOWN) => add(f(0), st, {live: f});
+    for (let d = 0; d < 4; d++) { const a = d * Math.PI / 4; L(t => { const b = beat(t), o = []; for (let i = 0; i <= 16; i++) { const u = Math.PI * (1 - i / 16), q = Math.cos(u) * r * b.k; o.push([cx + Math.cos(a) * q, cy + Math.sin(a) * q, b.z + Math.sin(u) ** .8 * b.h]); } return o; }, d % 2 ? THIN : KNOWN); }
+    L(t => { const b = beat(t), o = []; for (let i = 0; i <= 48; i++) { const a = i / 48 * Math.PI * 2, q = r * b.k * (1 + .05 * Math.sin(a * 12)); o.push([cx + Math.cos(a) * q, cy + Math.sin(a) * q, b.z - .12 * r * Math.abs(Math.sin(a * 6))]); } return o; });
+    L(t => { const b = beat(t); return ring(cx, cy, r * b.k * .72, r * b.k * .72, b.z + b.h * .62, 32); }, THIN);
+    for (let j = 0; j < 10; j++) L(t => { const b = beat(t), a = j / 10 * Math.PI * 2 + ph, o = []; for (let i = 0; i <= 12; i++) { const d = i / 12, sway = Math.sin(i * .8 - t * 1.3 + j + ph) * .22 * r * d; o.push([cx + Math.cos(a) * r * b.k * (1 - d * .25) + sway, cy + Math.sin(a) * r * b.k * (1 - d * .25), b.z - d * len]); } return o; }, THIN);
+    for (let j = 0; j < 4; j++) L(t => { const b = beat(t), a = j / 4 * Math.PI * 2 + .4, o = []; for (let i = 0; i <= 44; i++) { const d = i / 44, ruff = Math.sin(i * .8 + j) * .1 * r * (1 - d * .5), sway = Math.sin(i * .22 - t * 1.1 + j) * .22 * r * d; o.push([cx + Math.cos(a) * r * .22 + sway + ruff, cy + Math.sin(a) * r * .22, b.z - d * len * .75 + b.h * .3 * (1 - d)]); } return o; }, {w: .9});
+  };
+  const fish = (cy, cz, ph, sp) => t => { const u = t * sp + ph, cx = 15 + Math.sin(u) * 7, d = Math.cos(u) >= 0 ? 1 : -1, z = cz + Math.sin(u * 2.3) * .3; return FISH_SIDE.map(([f, h]) => [cx + d * f * .9, cy, z + h * .9]); };
+  jelly(10, 10, 5.2, 2.2, 0); jelly(19, 15, 4.6, 1.6, 2); jelly(21.5, 9, 5.6, 1.1, 4);
   for (const f of [fish(13, 2.4, 0, .22), fish(16.5, 3.4, 2.2, .17), fish(11, 5.8, 4, .26)]) add(f(0), THIN, {live: f});
-  for (const [x, y, h] of [[7, 16, 3.4], [8, 15.4, 2.4], [23, 12, 2.8]]) { const weed = t => { const o = []; for (let i = 0; i <= 10; i++) o.push([x + Math.sin(i * .7 + t * .9 + x) * .35 * i / 5, y, i / 10 * h]); return o; }; add(weed(0), THIN, {live: weed}); } }
+  for (const [x, y, h] of [[7, 16, 3.6], [23, 12, 3], [15, 17.6, 2], [9.5, 8, 2.4]]) for (let b = 0; b < 5; b++) { const hh = h * (.55 + .45 * Math.abs(Math.sin(b * 2.3 + x))), dx = (b - 2) * .3; const weed = t => { const o = []; for (let i = 0; i <= 10; i++) o.push([x + dx + (b - 2) * .12 * i / 3 + Math.sin(i * .5 + t * .9 + x + b) * .3 * i / 6, y, i / 10 * hh]); return o; }; add(weed(0), THIN, {live: weed}); } }
 callout([9, 12, 5], 'MARINE BIOLOGY', '', 'L', -30);
 
 // ---------- level 5. SPATIAL COMPUTING, IMMERSIVE MEDIA, AUDIO: a perspective set-up inside rings of sound ----------
@@ -273,8 +295,11 @@ callout([11, 13, 2.9], 'LITERATURE', 'Reflective and visual, using familiar imag
 level(7);
 plate(ring(CX, CY, 11.4, 11.4, 0, 56).slice(0, 56).map(q => [q[0], q[1]]), false);
 for (let a = 0; a < 360; a += 45) col(CX + Math.cos((a + 15) * DEG) * 10.2, CY + Math.sin((a + 15) * DEG) * 10.2, FLOOR * 1.15 + (a % 90 ? 0 : 5));   // columns left standing, waiting for the next floor
-add(ring(9.6, 17.4, 1.5, 1.5, 0, 24)); fill([[10.6, 16.4], [8.4, 16], [10, 14.6]], '#000', 1);                    // photography: a view marker on the terrace
-callout([9.6, 17.4, 0], 'PHOTOGRAPHY', 'A topic explored, not assumed to be a hobby.', 'L', -60);
+{ const x = 9.6, y = 17.4, zt = 4.4, lens = (yy, r) => { const o = []; for (let i = 0; i <= 20; i++) { const a = i / 20 * Math.PI * 2; o.push([x + Math.cos(a) * r, yy, zt + .55 + Math.sin(a) * r]); } return o; };
+  for (const a of [90, 210, 330]) line([x + Math.cos(a * DEG) * 1.5, y + Math.sin(a * DEG) * 1.5, 0], [x, y, zt - .4]); line([x, y, zt - .4], [x, y, zt]);
+  box(x - .9, y - .55, x + .9, y + .55, zt, zt + 1.1); box(x - .3, y - .5, x + .35, y + .2, zt + 1.1, zt + 1.4, THIN);
+  add(lens(y + .55, .45)); add(lens(y + 1.3, .45)); add(lens(y + 1.3, .3), THIN); for (const d of [-.45, .45]) line([x + d, y + .55, zt + .55], [x + d, y + 1.3, zt + .55]); }                    // photography: a view marker on the terrace
+callout([9.6, 17.4, 4.9], 'PHOTOGRAPHY', 'A topic explored, not assumed to be a hobby.', 'L', -60);
 
 // ---------- above: the floors not built yet. The tower has no roof. ----------
 for (const [n, a, r] of [[8, .55, 10.2], [9, .32, 9.2], [10, .16, 8.2]]) {
@@ -283,6 +308,11 @@ for (const [n, a, r] of [[8, .55, 10.2], [9, .32, 9.2], [10, .16, 8.2]]) {
   for (const g of [15, 105, 195, 285]) { const x = CX + Math.cos(g * DEG) * (r - 1), y = CY + Math.sin(g * DEG) * (r - 1); line([x, y, n === 8 ? -FLOOR * .4 : 0], [x, y, FLOOR], {w: .7, a: a * .8, dash: [4, 6]}); }
 }
 level(8); line([CX, CY, -FLOOR], [CX, CY, FLOOR * 3.2], CL);
+
+// ---------- the fiction: pieces of ground adrift around the tower, one with a tree, one with a hut, one with a stair to nowhere ----------
+GROUP = 8; island(-5, 22, 140, 2.6, 1, () => tree(0, 0, 1.9, 6.5));
+GROUP = 8; island(36, 2, 142, 2.8, 4, () => { box(-1.1, -.9, 1.1, .9, 0, 1.7); for (const x of [-1.1, 1.1]) add([[x, -.9, 1.7], [x, 0, 2.7], [x, .9, 1.7]]); line([-1.1, 0, 2.7], [1.1, 0, 2.7]); add([[.3, .9, 0], [.3, .9, 1.1], [.9, .9, 1.1], [.9, .9, 0]], THIN); });
+GROUP = 5; island(-8, 22, 86.5, 3.2, 2.5, () => { tree(-.6, -.4, 2.2, 7); flight([1.2, 1.6, 0], [1.2, 6.4, -5], [1.3, 0], 8); });
 
 // ---------- timing: marks are drafted one after another ----------
 marks.forEach((m, i) => { m.i = i; }); marks.sort((a, b) => (b.group - a.group) || (a.i - b.i));
