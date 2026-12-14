@@ -111,13 +111,44 @@ function fishPts(i, time) {                          // a fish circling the pond
 const PX = 34, PY = 24, FLOOR = 11.5, SLAB = .8;
 const level = n => { BASE = [0, 0, n * FLOOR]; GROUP = n; };
 const levelY = n => P(PX / 2, PY / 2, n * FLOOR)[1];   // where a level sits down the page
-function storey(walls = true) {                      // white plate, slab, two cut back walls with hatching and windows, four columns, the core
-  fill(rect(0, 0, PX, PY, 0), PAPER, .93);
-  add(rect(0, 0, PX, PY, -SLAB), THIN); add(rect(0, 0, PX, PY, 0), HEAVY); for (const [x, y] of [[0, PY], [PX, PY], [PX, 0]]) line([x, y, -SLAB], [x, y, 0]);
-  if (walls) { wallSeg(0, -T, 12, 0); windowSeg(12, -T, 22, 0); wallSeg(22, -T, PX, 0); wallSeg(-T, -T, 0, 8); windowSeg(-T, 8, 0, 16); wallSeg(-T, 16, 0, PY); }
-  for (const [x, y] of [[0, PY - 1], [PX - 1, PY - 1], [PX - 1, 0]]) { add(rect(x, y, x + 1, y + 1, 0)); for (const [a, c] of [[x, y], [x + 1, y], [x + 1, y + 1], [x, y + 1]]) line([a, c, 0], [a, c, FLOOR - SLAB], THIN); }
-  add(rect(27, 1, 32, 6, 0)); line([27, 1], [32, 6], THIN); line([32, 1], [27, 6], THIN); for (const [x, y] of [[27, 6], [32, 6], [32, 1]]) line([x, y, 0], [x, y, FLOOR - SLAB], {w: .6, a: .4});   // lift and stair core
+// The tower is built from a kit of parts, so no two floors have the same outline:
+// plate (any outline), round floors with a glazed drum and a curved balcony, walls with arched openings, round columns, stairs.
+const CX = PX / 2, CY = PY / 2, DEG = Math.PI / 180;
+function plate(poly, verts = true) {                 // a floor: white plate and the edge of its slab
+  fill(poly.map(q => [q[0], q[1], 0]), PAPER, .93);
+  add(closed(poly.map(q => [q[0], q[1], -SLAB])), THIN); add(closed(poly.map(q => [q[0], q[1], 0])), HEAVY);
+  if (verts) for (const q of poly) line([q[0], q[1], -SLAB], [q[0], q[1], 0]);
 }
+const rectPoly = (x0, y0, x1, y1) => [[x0, y0], [x1, y0], [x1, y1], [x0, y1]];
+const col = (x, y, h = FLOOR - SLAB) => lathe(x, y, [[.5, 0], [.5, h]]);            // a round column
+function core() { add(rect(24, 3, 28, 7, 0)); line([24, 3], [28, 7], THIN); line([28, 3], [24, 7], THIN); for (const [x, y] of [[24, 7], [28, 7], [28, 3]]) line([x, y, 0], [x, y, FLOOR - SLAB], {w: .6, a: .4}); }
+function opening(at, half, sill, spring) {           // an arched opening drawn on a wall face; at(u, z) gives the point u along the wall at height z
+  const o = [at(-half, sill)]; for (let i = 0; i <= 14; i++) { const a = Math.PI * (1 - i / 14); o.push(at(Math.cos(a) * half, spring + Math.sin(a) * half)); } o.push(at(half, sill));
+  if (sill) o.push(at(-half, sill)); add(o);
+}
+function archWallX(x0, x1, y, n, h = 6.6, sill = 1.1, half = 1.5) {                  // a wall along x with n arched openings
+  wallSeg(x0, y - T, x1, y, 0, h); for (let i = 0; i < n; i++) { const c = x0 + (x1 - x0) * (i + .5) / n; opening((u, z) => [c + u, y, z], half, sill, h - half - 1.6); }
+}
+function archWallY(y0, y1, x, n, h = 6.6, sill = 1.1, half = 1.5) {                  // the same along y
+  wallSeg(x - T, y0, x, y1, 0, h); for (let i = 0; i < n; i++) { const c = y0 + (y1 - y0) * (i + .5) / n; opening((u, z) => [x, c + u, z], half, sill, h - half - 1.6); }
+}
+function roundFloor(r, drum = 6, balcony = true) {   // a round floor: glazed drum at the back, columns and a curved balcony at the front
+  plate(ring(CX, CY, r, r, 0, 56).slice(0, 56).map(q => [q[0], q[1]]), false);
+  add(arc(CX, CY, r, 135 * DEG, 315 * DEG, drum, 30)); add(arc(CX, CY, r - T, 135 * DEG, 315 * DEG, drum, 30), THIN);
+  add(arc(CX, CY, r, 135 * DEG, 315 * DEG, drum * .45, 30), THIN);                                                             // transom
+  for (let a = 135; a <= 315; a += 15) { const c = Math.cos(a * DEG), n = Math.sin(a * DEG); line([CX + c * r, CY + n * r, 0], [CX + c * r, CY + n * r, drum], a % 45 ? THIN : KNOWN); line([CX + c * r, CY + n * r, drum], [CX + c * (r - T), CY + n * (r - T), drum], THIN); }
+  for (const a of [-30, 15, 60, 105]) col(CX + Math.cos(a * DEG) * (r - 1.2), CY + Math.sin(a * DEG) * (r - 1.2));
+  if (!balcony) return;
+  const R2 = r + 2.4; add(arc(CX, CY, R2, -40 * DEG, 130 * DEG, 0, 30)); add(arc(CX, CY, R2, -40 * DEG, 130 * DEG, 1.4, 30)); add(arc(CX, CY, R2, -40 * DEG, 130 * DEG, -SLAB, 30), THIN);
+  for (let a = -40; a <= 130; a += 5) line([CX + Math.cos(a * DEG) * R2, CY + Math.sin(a * DEG) * R2, 0], [CX + Math.cos(a * DEG) * R2, CY + Math.sin(a * DEG) * R2, 1.4], THIN);
+  for (const a of [-40, 130]) line([CX + Math.cos(a * DEG) * r, CY + Math.sin(a * DEG) * r, 0], [CX + Math.cos(a * DEG) * R2, CY + Math.sin(a * DEG) * R2, 0]);
+}
+function flight(p0, p1, wide, steps) {               // a stair flight from p0 to p1 [x, y, z]; wide = [dx, dy] across the treads
+  const at = (u, k) => [p0[0] + (p1[0] - p0[0]) * u + wide[0] * k, p0[1] + (p1[1] - p0[1]) * u + wide[1] * k, p0[2] + (p1[2] - p0[2]) * u];
+  for (const k of [0, 1]) { const o = []; for (let i = 0; i < steps; i++) { const a = at(i / steps, k), b = at((i + 1) / steps, k); o.push(a, [b[0], b[1], a[2]]); } o.push(at(1, k)); add(o); }
+  for (let i = 0; i <= steps; i++) { const a = at(i / steps, 0), b = at(i / steps, 1); line(a, b, THIN); if (i < steps) { const n = at((i + 1) / steps, 0), m = at((i + 1) / steps, 1); line([n[0], n[1], a[2]], [m[0], m[1], a[2]], THIN); } }
+}
+const outside = up => flight([PX + 1, up ? 21 : 3, 0], [PX + 1, up ? 3 : 21, FLOOR], [2.6, 0], 16);   // the stair on the outside of the tower, one flight per floor
 
 // ---------- the colour: a flowing shape behind the tower, missing where the machine did not read ----------
 GROUP = 99;
@@ -155,14 +186,21 @@ add(ring(62, 46, 3.6, 3.6, 0, 36)); fill([[62, 42.4], [63.7, 48.4], [62, 47.2], 
 for (let i = 0; i < 4; i++) { if (i % 2 == 0) fill(rect(6 + i * 6, 48, 12 + i * 6, 49.2), '#000', 1); add(rect(6 + i * 6, 48, 12 + i * 6, 49.2)); }
 
 // ---------- level 0. COMMUNITIES: the open ground floor, a door, a round table with seats ----------
-level(0); storey(false);
-wallSeg(0, -T, PX, 0); wallSeg(-T, -T, 0, 9); wallSeg(-T, 15, 0, PY); line([0, 9], [6, 9]); add(arc(0, 9, 6, 0, Math.PI / 2), THIN);
+level(0);
+plate(rectPoly(-5, -4, PX + 5, PY + 5)); for (const [x, y] of [[-5, PY + 5], [PX + 5, PY + 5], [PX + 5, -4]]) line([x, y, -SLAB], [x, y, -6], THIN);   // a plinth
+add([[-5, PY + 5, -6], [PX + 5, PY + 5, -6], [PX + 5, -4, -6]], THIN);
+archWallX(0, PX, 0, 5); archWallY(0, PY, 0, 3, 6.6, 0, 1.9);
+for (const [x, y] of [[1, PY - 1], [PX - 1, PY - 1], [PX - 1, 1]]) col(x, y); core(); outside(true);
+flight([6, PY + 5, 0], [6, PY + 17, -6], [13, 0], 14);                                                       // the grand stair down to the ground
+add(rect(6, PY + 17, 19, PY + 22, -6)); flight([6, PY + 17, -6], [-6, PY + 17, -10], [0, 5], 10);
+flight([PX + 5, 5, 0], [PX + 16, 5, -6], [0, 11], 13);
 fill(ring(15, 13, 3.2, 3.2, 2.5, 32), ACCENT.justice, .7); lathe(15, 13, [[3.2, 2.3], [3.2, 2.5]]); line([15, 13, 0], [15, 13, 2.3], THIN);
 for (let i = 0; i < 7; i++) { const a = i / 7 * Math.PI * 2 + .3, x = 15 + Math.cos(a) * 4.9, y = 13 + Math.sin(a) * 4.9; add(ring(x, y, .9, .9, 0, 16), THIN); add(ring(x, y, .9, .9, 1.6, 16)); }
 callout([15, 13, 2.5], 'COMMUNITY', 'Environmental justice and how communities experience change. A person’s sense of belonging.', 'L', 10);
 
 // ---------- level 1. DESIGN: a drafting table with a sheet and parallel bar, a stool, a plan chest ----------
-level(1); storey();
+level(1); plate(rectPoly(0, 0, PX, PY)); archWallX(0, PX, 0, 4); archWallY(0, PY, 0, 3);
+for (const [x, y] of [[1, PY - 1], [PX - 1, PY - 1], [PX - 1, 1]]) col(x, y); core(); outside(false);
 fill(rect(8, 8, 22, 15, 3), ACCENT.design, .85);
 wallSeg(8, 8, 22, 15, 2.7, 3, false); legs(8, 8, 22, 15, 2.7);
 add(rect(10, 9, 19, 14, 3)); add(rect(11.2, 10, 17.8, 13, 3), THIN); line([14.5, 10, 3], [14.5, 13, 3], THIN); line([11.2, 11.6, 3], [14.5, 11.6, 3], THIN);
@@ -172,7 +210,8 @@ wallSeg(3, 1, 17, 3.6, 0, 2.6, false); for (const z of [.65, 1.3, 1.95]) line([3
 callout([20, 12, 3], 'DESIGN', 'Interior, architectural, landscape, and product design. A design student or emerging designer.', 'R', -84);
 
 // ---------- level 2. HISTORY, HERITAGE: a colonnade (cut columns, centre lines, beam) and an arch ----------
-level(2); storey();
+level(2); plate(rectPoly(0, 0, PX, PY)); archWallX(0, PX, 0, 5, 9, 0, 2.3); archWallY(0, PY, 0, 3, 9, 0, 2.6);   // an arcade
+for (const [x, y] of [[1, PY - 1], [PX - 1, PY - 1], [PX - 1, 1]]) col(x, y); core(); outside(true);
 for (const x of [6, 12, 18, 24]) { fill(ring(x, 16, 1.05, 1.05, 0, 24), ACCENT.history, .9); lathe(x, 16, [[1.05, 0], [1.05, 9]]); line([x - 2.4, 16], [x + 2.4, 16], CL); line([x, 13.6], [x, 18.4], CL); }
 add(rect(4.6, 14.9, 25.4, 17.1, 9)); add(rect(4.6, 14.9, 25.4, 17.1, 10)); for (const [x, y] of [[4.6,14.9],[25.4,14.9],[25.4,17.1],[4.6,17.1]]) line([x, y, 9], [x, y, 10]);
 { const gx = 14, gy = 6.5, half = 2.6, spring = 4, face = x => [[x, gy - half, 0], ...arc(0, 0, half, Math.PI, 0, 0, 20).map(q => [x, gy + q[0], spring + q[1]]), [x, gy + half, 0]];
@@ -183,7 +222,8 @@ add(rect(4.6, 14.9, 25.4, 17.1, 9)); add(rect(4.6, 14.9, 25.4, 17.1, 10)); for (
 callout([24, 16, 6], 'HISTORY', 'Art, design history, cultural heritage, and provenance. Memory, identity, and lived experience.', 'R', -92);
 
 // ---------- level 3. ECOLOGY, PLANNING: a block model of a neighbourhood with its shared green ----------
-level(3); storey();
+level(3); plate(rectPoly(-5, -2, PX + 3, PY - 2)); archWallX(-5, PX + 3, -2, 5); archWallY(-2, PY - 2, -5, 3);   // this floor slides out past the ones below
+for (const [x, y] of [[-4, PY - 3], [PX + 2, PY - 3], [PX + 2, -1]]) col(x, y); core(); outside(false);
 add(rect(9, 7, 25, 19, 0)); add(rect(9, 7, 25, 19, .5), HEAVY); for (const [x, y] of [[9,19],[25,19],[25,7]]) line([x, y, 0], [x, y, .5]);
 { const hts = [3.4, 7.2, 2.4, 5, 1.8, 0, 8.6, 3, 5.6, 2.2, 3.8, 2.8]; let i = 0;
   for (let gy = 0; gy < 3; gy++) for (let gx = 0; gx < 4; gx++) { const x = 10.2 + gx * 3.6, y = 8.2 + gy * 3.6, h = hts[i++];
@@ -192,7 +232,7 @@ add(rect(9, 7, 25, 19, 0)); add(rect(9, 7, 25, 19, .5), HEAVY); for (const [x, y
 callout([13, 12, 4], 'PLANNING', 'Sustainability, regenerative design, ecology, and urban planning. The feel of a room, a neighborhood.', 'L', 10);
 
 // ---------- level 4. MARINE BIOLOGY: a glass tank with jellyfish, fish and weed ----------
-level(4); storey();
+level(4); roundFloor(15.5, 7);
 { const x0 = 5, y0 = 6, x1 = 25, y1 = 19, top = 8.4, water = 7.2;
   fill([[x0, y1, 0], [x1, y1, 0], [x1, y1, water], [x0, y1, water]], ACCENT.marine, .22); fill(rect(x0, y0, x1, y1, water), ACCENT.marine, .38);
   add(rect(x0, y0, x1, y1, 0), HEAVY); add(rect(x0, y0, x1, y1, top)); for (const [x, y] of [[x0,y0],[x1,y0],[x1,y1],[x0,y1]]) line([x, y, 0], [x, y, top]);
@@ -217,7 +257,8 @@ level(5);
 callout([17, 12, 4], 'NOT READ', 'I’ve left out family details.', 'R', 0);
 
 // ---------- level 6. SPATIAL COMPUTING, IMMERSIVE MEDIA, AUDIO: a perspective set-up inside rings of sound ----------
-level(6); storey();
+level(6); plate([[7, 0], [27, 0], [PX, 7], [PX, 17], [27, PY], [7, PY], [0, 17], [0, 7]]); archWallX(7, 27, 0, 3); archWallY(7, 17, 0, 2);   // an octagon
+for (const [x, y] of [[1, 16.5], [7.5, PY - 1], [26.5, PY - 1], [PX - 1, 16.5], [PX - 1, 7.5]]) col(x, y); core(); outside(true);
 for (let i = 0; i < 7; i++) add(ring(SP.x, SP.y, 1.5 + i * 1.6), {w: 1.1}, {col: ACCENT.spatial, live: t => ring(SP.x, SP.y, 1.5 + (i * 1.6 + t * .6) % 11.2), fade: t => 1 - ((i * 1.6 + t * .6) % 11.2) / 11.2 * Math.min(1, t / 5) * .85});
 add(ring(SP.x, SP.y, .7, .7, 0, 16)); line([SP.x - 1.3, SP.y], [SP.x + 1.3, SP.y]); line([SP.x, SP.y - 1.3], [SP.x, SP.y + 1.3]);
 line([SP.x, SP.y + 4], [SP.x, PP - 4], CL);
@@ -229,23 +270,26 @@ for (const dx of [-11, 11]) { const x = SP.x + dx, y = SP.y + 3; line([x, y, 0],
 callout([SP.x + 4, SP.y - 3, 0], 'SPATIAL MEDIA', 'Spatial computing, immersive media, and spatial audio.', 'R', -30);
 
 // ---------- level 7. WRITING: a desk with a ruled sheet, a seat, a bookshelf ----------
-level(7); storey();
+level(7); roundFloor(14, 6.4);
 wallSeg(8, 10, 19, 16.5, 2.6, 2.9, false); legs(8, 10, 19, 16.5, 2.6);
 fill(rect(10, 11.2, 16, 15.4, 2.9), ACCENT.writing, .9); add(rect(10, 11.2, 16, 15.4, 2.9));
 for (let i = 0; i < 5; i++) { const y = 11.8 + i * .75; line([10.6, y, 2.9], [15.4, y, 2.9], {w: .6}, {col: '#fff'}); line([10.6, y + .28, 2.9], [15.4 - (i % 3) * 1.1, y + .28, 2.9], {w: .6}, {col: '#fff'}); }
 add(rect(21, 12, 23.6, 14.6, 0), THIN); add(rect(21, 12, 23.6, 14.6, 1.7)); for (const [x, y] of [[21,12],[23.6,12],[23.6,14.6],[21,14.6]]) line([x, y, 0], [x, y, 1.7], THIN);
-wallSeg(2, .3, 20, 2.3, 0, 7.6, false); for (const z of [1.3, 2.6, 3.9, 5.2, 6.5]) line([2, 2.3, z], [20, 2.3, z], THIN); for (let i = 0; i < 16; i++) for (const z of [2.6, 3.9, 5.2]) line([2.6 + i * 1.1, 2.3, z], [2.6 + i * 1.1, 2.3, z + 1.1 - ((i + z * 10) % 3) * .2], THIN);
+wallSeg(10, 1, 24, 3, 0, 5.6, false); for (const z of [1.3, 2.6, 3.9]) line([10, 3, z], [24, 3, z], THIN); for (let i = 0; i < 12; i++) for (const z of [1.3, 2.6, 3.9]) line([10.6 + i * 1.1, 3, z], [10.6 + i * 1.1, 3, z + 1.1 - ((i + z * 10) % 3) * .2], THIN);
 callout([11, 13, 2.9], 'WRITING', 'Reflective and visual, using familiar images and metaphors to make academic ideas feel human.', 'L', 0);
 
 // ---------- level 8. the roof: photography (a view marker with its cone of view), a mast, the lifted roof frame ----------
 level(8);
-add(rect(0, 0, PX, PY, -SLAB), THIN); add(rect(0, 0, PX, PY, 0), HEAVY); for (const [x, y] of [[0, PY], [PX, PY], [PX, 0]]) line([x, y, -SLAB], [x, y, 0]);
-add(rect(1, 1, PX - 1, PY - 1, 0), THIN);
-add(ring(10, 15, 1.8, 1.8, 0, 24)); fill([[11.2, 13.8], [8.6, 13.4], [10.4, 11.6]], '#000', 1); line([10, 15], [22, 2], THIN); line([10, 15], [2, 4], THIN);
-line([29.5, 3.5, 0], [29.5, 3.5, 22]); line([29.5, 3.5, 0], [29.5, 3.5, 30], CL); for (const z of [14, 18, 22]) line([28, 3.5, z], [31, 3.5, z], THIN);
-{ const z = 6, st = {w: .7, a: .55}; add(rect(-2, -2, PX + 2, PY + 2, z), {w: 1, a: .8}); for (let x = 4; x < PX; x += 6) line([x, -2, z], [x, PY + 2, z], st);
-  for (const [x, y] of [[-2, PY + 2], [PX + 2, PY + 2], [PX + 2, -2]]) line([x, y, 0], [x, y, z], {w: .7, a: .55, dash: [5, 5]}); }
-callout([10, 15, 0], 'PHOTOGRAPHY', 'A topic explored, not assumed to be a hobby.', 'L', -60);
+plate(ring(CX, CY, 11.5, 11.5, 0, 56).slice(0, 56).map(q => [q[0], q[1]]), false);
+add(ring(CX, CY, 11.5, 11.5, 1.3, 56)); for (let a = 0; a < 360; a += 6) line([CX + Math.cos(a * DEG) * 11.5, CY + Math.sin(a * DEG) * 11.5, 0], [CX + Math.cos(a * DEG) * 11.5, CY + Math.sin(a * DEG) * 11.5, 1.3], THIN);   // parapet rail
+lathe(CX, CY, [[7.5, 0], [7.5, 3.4]]);                                                                       // the drum
+{ const R0 = 7.5, z0 = 3.4, dome = a => [Math.cos(a) * R0, z0 + Math.sin(a) * R0 * .92];
+  for (const a of [20, 40, 60, 78]) { const [r, z] = dome(a * DEG); add(ring(CX, CY, r, r, z, 40), THIN); }
+  for (let m = 0; m < 12; m++) { const o = []; for (let i = 0; i <= 12; i++) { const [r, z] = dome(i / 12 * 82 * DEG); o.push([CX + Math.cos(m * 30 * DEG) * r, CY + Math.sin(m * 30 * DEG) * r, z]); } add(o, m % 3 ? THIN : KNOWN); }
+  for (const a of SIL) { const o = []; for (let i = 0; i <= 12; i++) { const [r, z] = dome(i / 12 * 82 * DEG); o.push([CX + Math.cos(a) * r, CY + Math.sin(a) * r, z]); } add(o); }
+  lathe(CX, CY, [[1.3, z0 + 6.8], [1.3, z0 + 9.4], [0, z0 + 11]]); line([CX, CY, z0 + 11], [CX, CY, z0 + 22]); line([CX, CY, z0 + 11], [CX, CY, z0 + 28], CL); for (const z of [15, 18, 21]) line([CX - 1.4, CY, z0 + z], [CX + 1.4, CY, z0 + z], THIN); }
+add(ring(8.2, 18.6, 1.5, 1.5, 0, 24)); fill([[9.2, 17.6], [7, 17.2], [8.6, 15.8]], '#000', 1);                    // photography: a view marker on the terrace
+callout([8.2, 18.6, 0], 'PHOTOGRAPHY', 'A topic explored, not assumed to be a hobby.', 'L', -60);
 
 // ---------- timing: marks are drafted one after another ----------
 marks.forEach((m, i) => { m.i = i; }); marks.sort((a, b) => (b.group - a.group) || (a.i - b.i));
