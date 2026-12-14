@@ -3,30 +3,28 @@
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#eceef0"><title>GMDP-549A-01.26FA Project 2</title>
-<meta name="description" content="GMDP-549A-01.26FA Project 2: Portrait in the Cyber Space.">
+<meta name="description" content="GMDP-549A-01.26FA Project 2: Portrait in the Cyber Space. A portrait of a person as a machine sees them, drafted as a place.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@500;600;700&family=Inter+Tight:wght@400;600&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="css/portrait.css">
 </head>
 <body>
-<main id="stage" tabindex="0" aria-label="Animated abstract self-portrait in black ink on brushed aluminum. Move the pointer to guide a school of baitfish. Space pauses or resumes the animation.">
-<img id="still" src="img/portrait-ink.png" alt="">
-<canvas id="art" aria-hidden="true"></canvas><canvas id="life" aria-hidden="true"></canvas>
-<a class="back" href="../">← TWang Portfolio</a>
-<h1 class="word">Portrait</h1>
-<section class="chat-window response-window" aria-labelledby="response-label">
- <div class="chat-heading"><h2 id="response-label">MY RESPONSE</h2><span class="chat-status" id="chat-status">Demo</span></div>
- <p id="portrait-response" role="status" aria-live="polite" aria-atomic="true" tabindex="0">What would you like to know about me?</p>
-</section>
-<form class="chat-window user-window" id="chat-form">
- <div class="chat-heading"><label for="visitor-message">YOU</label></div>
- <textarea id="visitor-message" rows="2" maxlength="1000" placeholder="Leave a thought. Ask a question…" aria-describedby="composer-hint"></textarea>
- <div class="composer-footer"><span class="composer-hint" id="composer-hint">Enter to send · Shift + Enter for a new line</span><button id="send-message" type="submit" aria-label="Send message" disabled><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></button></div>
-</form>
-
+<!-- Project 2: Portrait in the Cyber Space.
+     A portrait of a person as an AI described them, drawn as a place.
+     The drawing drafts itself once and then stays. Solid lines are what the machine
+     says it knows, dashed lines are its guesses, and the empty room is the part it did not read.
+     The drawing itself is in js/place.js. -->
+<main id="stage">
+ <canvas id="place" role="img" aria-label="A drafting drawing of a place that draws itself: a house with a studio, a gallery, a sound room and a writing room, one room left empty, a garden with a dashed pond, and a street of neighbours. Solid lines are known, dashed lines are guessed, blank areas were not read."></canvas>
+ <a class="back" href="../">← TWang Portfolio</a>
+ <h1 class="word">Portrait</h1>
+ <ul class="key" aria-label="Line types">
+  <li><svg viewBox="0 0 64 8" aria-hidden="true"><path d="M0 4H64" stroke="#000" stroke-width="1.6"/></svg>Known</li>
+  <li><svg viewBox="0 0 64 8" aria-hidden="true"><path d="M0 4H64" stroke="#000" stroke-width="1.2" stroke-dasharray="7 5"/></svg>Guessed</li>
+  <li><svg viewBox="0 0 64 8" aria-hidden="true"><path d="M0 1V4H9M55 4H64V1" stroke="#000" stroke-width="1.6" fill="none"/></svg>Not read</li>
+ </ul>
 </main>
-<script src="js/scene.js"></script>
-<script src="js/chat.js"></script>
+<script src="js/place.js"></script>
 </body>
 </html>
