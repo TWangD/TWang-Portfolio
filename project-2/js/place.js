@@ -8,7 +8,7 @@
 // Things to change are at the top: timing, colours, and the line styles.
 
 const DRAW_SECONDS = 18;          // how long the drawing takes to draft itself (it runs once, then stays)
-const WEIGHT = .52;               // every line's thickness is multiplied by this (1 = the original, heavier drawing)
+const WEIGHT = .42;               // every line's thickness is multiplied by this (1 = the original, heavier drawing)
 const CALM = .5;                  // how fast the living parts move once the drawing is done (1 = original speed)
 const DESCRIPTIONS = true;        // false = headings only; true brings back the sentences under each heading
 const COLOUR = '#c6cbd0';         // the flowing shape behind the tower: a quiet darker silver (red was too loud)
@@ -359,7 +359,7 @@ function drawMark(c, m, f) {
     rows.push(row); rows.forEach((r, i) => c.fillText(r, m.x, m.y + 30 + i * 19)); return null;
   }
   if (m.fill) { c.globalAlpha = m.fa * f; c.fillStyle = m.fill; path(c, m.p, m.cum, m.len, 1); c.fill(); return null; }
-  c.globalAlpha = m.a; c.strokeStyle = m.col; c.lineWidth = m.w * WEIGHT * Math.max(1, .85 / S); c.setLineDash(m.dash || []);
+  c.globalAlpha = m.a; c.strokeStyle = m.col; c.lineWidth = m.w * WEIGHT * .85 / S;   // divided by the page scale, so lines stay equally fine on a wide screen c.setLineDash(m.dash || []);
   const tip = path(c, m.p, m.cum, m.len, f); c.stroke(); return tip;
 }
 function project(pts, B) { const p = pts.map(q => P(q[0] + B[0], q[1] + B[1], (q[2] || 0) + B[2])); return {p, cum: p.map((_, i) => i), len: p.length - 1}; }
