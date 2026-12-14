@@ -18,7 +18,9 @@ body{color:#000;font:400 16px/1.4 "Inter Tight","Helvetica Neue",Arial,sans-seri
 .course-h{margin:0;font:600 clamp(44px,7.4vw,200px)/.88 "Big Shoulders Display","Arial Narrow",sans-serif;letter-spacing:.005em;text-transform:uppercase}
 .bar{height:clamp(2.5px,.16vw,4px);background:#000;margin:clamp(14px,1.6vw,40px) 0 clamp(28px,3vw,80px)}
 /* The jellyfish fill the whole window behind the page. js/jellyfish.js draws them live. */
-#jellies{position:fixed;inset:0;width:100%;height:100%;display:block;z-index:-1;pointer-events:none}
+/* Sized to the whole window (100vw), so a scrollbar appearing does not resize or shift the drawing. */
+#jellies{position:fixed;inset:0;width:100vw;height:100vh;display:block;z-index:-1;pointer-events:none}
+body>canvas[aria-hidden]{width:100vw!important;height:100vh!important}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,340px),1fr));gap:clamp(24px,3vw,48px) clamp(20px,2.4vw,40px)}
 .card{display:block;color:#000;text-decoration:none}
 .thumb{display:block;aspect-ratio:16/9;width:100%;overflow:hidden;border:1px solid rgba(0,0,0,.3);background:rgba(255,255,255,.25)}
