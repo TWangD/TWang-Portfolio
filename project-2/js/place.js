@@ -7,7 +7,9 @@
 //
 // Things to change are at the top: timing, colours, and the line styles.
 
-const DRAW_SECONDS = 90;          // how long the drawing takes to draft itself (it runs once, then stays)
+const DRAW_SECONDS = 40;          // how long the drawing takes to draft itself (it runs once, then stays)
+const WEIGHT = .72;               // every line's thickness is multiplied by this (1 = the original, heavier drawing)
+const CALM = .5;                  // how fast the living parts move once the drawing is done (1 = original speed)
 const DESCRIPTIONS = true;        // false = headings only; true brings back the sentences under each heading
 const COLOUR = '#c6cbd0';         // the flowing shape behind the tower: a quiet darker silver (red was too loud)
 const PAPER = '#fff';             // things picked out in white on each floor
@@ -258,7 +260,7 @@ level(4); roundFloor(15, 7);
   add(rect(x0, y0, x1, y1, 0), HEAVY); add(rect(x0, y0, x1, y1, top)); for (const [x, y] of [[x0,y0],[x1,y0],[x1,y1],[x0,y1]]) line([x, y, 0], [x, y, top]);
   add(rect(x0, y0, x1, y1, water), THIN); for (let i = 0; i < 6; i++) line([x0 + 1.5 + i * 3.2, y1, water - .5 - (i % 2) * .5], [x0 + 3.3 + i * 3.2, y1, water - .5 - (i % 2) * .5], {w: .6, a: .6});   // water line
   const jelly = (cx, cy, cz, r, ph) => {              // a jellyfish in the round: a pulsing bell, a scalloped rim, fine tentacles and frilled arms
-    const beat = t => { const p = Math.sin(t * 1.4 + ph); return {z: cz + Math.sin(t * .7 + ph) * .6, k: 1 + p * .1, h: r * .78 * (1 - p * .12)}; }, len = Math.min(r * 2.6, cz - .7);
+    const beat = t => { const p = Math.sin(t * 1.4 + ph); return {z: cz + Math.sin(t * .7 + ph) * .3, k: 1 + p * .05, h: r * .78 * (1 - p * .06)}; }, len = Math.min(r * 2.6, cz - .7);
     const L = (f, st = KNOWN) => add(f(0), st, {live: f});
     for (let d = 0; d < 4; d++) { const a = d * Math.PI / 4; L(t => { const b = beat(t), o = []; for (let i = 0; i <= 16; i++) { const u = Math.PI * (1 - i / 16), q = Math.cos(u) * r * b.k; o.push([cx + Math.cos(a) * q, cy + Math.sin(a) * q, b.z + Math.sin(u) ** .8 * b.h]); } return o; }, d % 2 ? THIN : KNOWN); }
     L(t => { const b = beat(t), o = []; for (let i = 0; i <= 48; i++) { const a = i / 48 * Math.PI * 2, q = r * b.k * (1 + .05 * Math.sin(a * 12)); o.push([cx + Math.cos(a) * q, cy + Math.sin(a) * q, b.z - .12 * r * Math.abs(Math.sin(a * 6))]); } return o; });
@@ -357,7 +359,7 @@ function drawMark(c, m, f) {
     rows.push(row); rows.forEach((r, i) => c.fillText(r, m.x, m.y + 30 + i * 19)); return null;
   }
   if (m.fill) { c.globalAlpha = m.fa * f; c.fillStyle = m.fill; path(c, m.p, m.cum, m.len, 1); c.fill(); return null; }
-  c.globalAlpha = m.a; c.strokeStyle = m.col; c.lineWidth = m.w * Math.max(1, .85 / S); c.setLineDash(m.dash || []);
+  c.globalAlpha = m.a; c.strokeStyle = m.col; c.lineWidth = m.w * WEIGHT * Math.max(1, .85 / S); c.setLineDash(m.dash || []);
   const tip = path(c, m.p, m.cum, m.len, f); c.stroke(); return tip;
 }
 function project(pts, B) { const p = pts.map(q => P(q[0] + B[0], q[1] + B[1], (q[2] || 0) + B[2])); return {p, cum: p.map((_, i) => i), len: p.length - 1}; }
@@ -376,13 +378,13 @@ function render(t) {
       const c = cache.getContext('2d'); setView(c); for (const m of marks) if (!m.live) drawMark(c, m, 1);
     }
     ctx.globalAlpha = 1; ctx.drawImage(cache, 0, 0); setView(ctx);
-    for (const m of marks) if (m.live) drawMark(ctx, {...m, ...project(m.live(after), m.base), a: m.fade ? m.fade(after) : m.a}, 1);   // the few things that stay alive: rings of sound, fish
-    if (pointer) cross(pointer[0], pointer[1], .16);
+    for (const m of marks) if (m.live) drawMark(ctx, {...m, ...project(m.live(after * CALM), m.base), a: m.fade ? m.fade(after * CALM) : m.a}, 1);   // the few things that stay alive: rings of sound, fish
+    if (pointer) cross(pointer[0], pointer[1], .08);
     return;
   }
   setView(ctx); let tip = null;
   for (const m of marks) { if (t <= m.t0) break; const f = Math.min(1, (t - m.t0) / (m.t1 - m.t0)); const p = drawMark(ctx, m, f); if (f < 1 && p) tip = p; }
-  if (tip) cross(tip[0] * S + TX, tip[1] * S + TY, .22);
+  if (tip) cross(tip[0] * S + TX, tip[1] * S + TY, .1);
 }
 
 // ---------- running ----------
