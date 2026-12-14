@@ -8,7 +8,11 @@
 *{box-sizing:border-box}
 html,body{margin:0;width:100%;background:#eceef0}
 html{overflow-x:hidden}
-#stage{position:relative;width:100%;min-height:100dvh;overflow:hidden;color:#000;font:400 16px/1.4 var(--body);background:var(--aluminum)}
+body{background:var(--aluminum);position:relative;z-index:0}
+/* The same moving jellyfish as the home page and the GMDP-504 page, fixed to the window behind the drawing, kept faint. */
+#jellies{position:fixed;inset:0;width:100%;height:100%;display:block;z-index:-1;pointer-events:none}
+body>canvas{opacity:.22!important}
+#stage{position:relative;width:100%;min-height:100dvh;overflow:hidden;color:#000;font:400 16px/1.4 var(--body)}
 #place{position:absolute;inset:0;width:100%;height:100%;display:block}
 
 /* Back link and title word, placed as on the other posters */
