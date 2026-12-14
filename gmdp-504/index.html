@@ -14,6 +14,8 @@
 *{box-sizing:border-box}
 /* The same moving jellyfish as the home page, fixed to the window so it fills the page while scrolling. */
 #jellies{position:fixed;inset:0;width:100%;height:100%;display:block;z-index:-1;pointer-events:none}
+/* Fainter here than on the home page so the text stays easy to read (covers the faint back sheet the script adds too). */
+body>canvas{opacity:.35!important}
 html{scroll-behavior:smooth;overflow-x:clip}
 html,body{margin:0;min-height:100%}
 body{color:#000;font:400 18px/1.65 "Inter Tight","Helvetica Neue",Arial,sans-serif;padding:clamp(24px,4vw,64px);min-height:100vh;
