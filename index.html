@@ -30,6 +30,9 @@ a.card:hover img,a.card:focus-visible img{transform:scale(1.03)}
 a.card:focus-visible{outline:0}
 .card.empty{color:rgba(0,0,0,.28)}
 .card.empty .thumb{border-style:dashed;background:none}
+.also{margin-top:clamp(40px,6vw,88px)}
+.also h2{margin:0 0 10px;font:600 11px/1 "Inter Tight",sans-serif;letter-spacing:.12em;text-transform:uppercase}
+.also .rule{height:1px;background:#000;margin-bottom:clamp(20px,2.4vw,32px)}
 @media (prefers-reduced-motion:reduce){.thumb img{transition:none}}
 </style>
 </head>
@@ -42,6 +45,13 @@ a.card:focus-visible{outline:0}
  <div class="card empty" aria-hidden="true"><span class="thumb"></span><span class="cap"><b>02</b></span></div>
  <a class="card" href="project-3/"><span class="thumb"><img src="thumbs/project-3.jpg" alt="Index / Instruction poster" width="1280" height="720"></span><span class="cap"><b>03</b>Project 3</span></a>
 </main>
+<section class="also" aria-labelledby="also-h">
+ <h2 id="also-h">Other courses</h2>
+ <div class="rule"></div>
+ <div class="grid">
+  <a class="card" href="gmdp-504/"><span class="thumb"><img src="thumbs/gmdp-504.jpg" alt="Exploded drawing of the Hasselblad 907X, CFV 100C and 500C/M" width="1280" height="720"></span><span class="cap"><b>504</b>GMDP 504 Research paper</span></a>
+ </div>
+</section>
 <script src="js/jellyfish.js?v=23"></script>
 </body>
 </html>
