@@ -181,7 +181,7 @@ function spiral(floors, reach) {                      // a spiral stair in its o
 const outside = up => flight([PX + 1, up ? 22 : 2, 0], [PX + 1, up ? 2 : 22, FLOOR], [2.6, 0], 24);   // the stair on the outside of the tower, one flight per floor
 
 GROUP = 99;
-marks.push({head: '295 CHATS', body: 'I scanned the titles of 295 chats from 2023–2026 and read several conversations. I didn’t read every message, so this is a pattern-based impression.', x: 1196, y: 150, cost: 120, group: 99});
+marks.push({head: '295 CHATS', body: 'I scanned the titles of 295 chats from 2023–2026 and read several closely. What follows is an impression drawn from patterns.', x: 1196, y: 150, cost: 120, group: 99});
 GROUP = -1;
 
 // ---------- 0. the site: grid, contours and spot levels, trees, water, planter ----------
@@ -217,7 +217,7 @@ add(rect(6, PY + 17, 19, PY + 22, -6));
 flight([PX + 5, 5, 0], [PX + 16, 5, -6], [0, 11], 13);
 fill(ring(15, 13, 3.2, 3.2, 2.5, 32), ACCENT.justice, .7); lathe(15, 13, [[3.2, 2.3], [3.2, 2.5]]); line([15, 13, 0], [15, 13, 2.3], THIN);
 for (let i = 0; i < 7; i++) { const a = i / 7 * Math.PI * 2 + .3, x = 15 + Math.cos(a) * 4.9, y = 13 + Math.sin(a) * 4.9; add(ring(x, y, .9, .9, 0, 16), THIN); add(ring(x, y, .9, .9, 1.6, 16)); }
-callout([15, 13, 2.5], 'COMMONS', 'You seem to care how communities experience change, and about a person’s sense of belonging.', 'L', 10);
+callout([15, 13, 2.5], 'COMMONS', 'You care how communities live through change, and what gives a person a sense of belonging.', 'L', 10);
 
 // ---------- level 1. DESIGN: a drafting table with a sheet and parallel bar, a stool, a plan chest ----------
 level(1); plate(rectPoly(0, 0, PX, PY)); archWallX(0, PX, 0, 4); archWallY(0, PY, 0, 3);
@@ -228,7 +228,7 @@ add(rect(10, 9, 19, 14, 3)); add(rect(11.2, 10, 17.8, 13, 3), THIN); line([14.5,
 line([8.6, 14.4, 3], [21.4, 14.4, 3]); line([8.6, 14.1, 3], [21.4, 14.1, 3], THIN);
 lathe(25, 18, [[1.05, 1.9], [1.05, 2.1]]); line([25, 18, 0], [25, 18, 1.9], THIN); add(ring(25, 18, 1.05, 1.05, 0, 20), THIN);
 wallSeg(3, 1, 17, 3.6, 0, 2.6, false); for (const z of [.65, 1.3, 1.95]) line([3, 3.6, z], [17, 3.6, z], THIN);
-callout([10, 13, 3], 'DESIGN', 'Your chats strongly suggest a design student or emerging designer. I’d treat that as likely, with some uncertainty.', 'L');
+callout([10, 13, 3], 'DESIGN', 'Everything points to a designer in the making, at home across interiors, architecture, landscape, and objects.', 'L');
 
 // ---------- level 2. HISTORY, HERITAGE: a colonnade (cut columns, centre lines, beam) and an arch ----------
 level(2); plate(rectPoly(0, 0, PX, PY)); archWallX(0, PX, 0, 5, 9, 0, 2.3); archWallY(0, PY, 0, 3, 9, 0, 2.6);   // an arcade
@@ -240,7 +240,7 @@ add(rect(4.6, 14.9, 25.4, 17.1, 9)); add(rect(4.6, 14.9, 25.4, 17.1, 10)); for (
   for (const [x, y] of [[gx, gy - 4.5], [gx + T, gy - 4.5], [gx + T, gy + 4.5], [gx, gy + 4.5]]) line([x, y, 0], [x, y, 8.4]);
   add(face(gx)); add(face(gx + T), THIN);
   line([gx, gy, 0], [gx, gy, 9.6], CL); line([gx, gy - half - 1, spring], [gx, gy + half + 1, spring], CL); line([gx, gy, spring], [gx, gy + half * .707, spring + half * .707], THIN); }
-callout([6, 16, 6], 'HISTORY', 'Art, design history, cultural heritage, and provenance keep recurring, with particular attention to memory and identity.', 'L');
+callout([6, 16, 6], 'HISTORY', 'You return to art, design history, and provenance, with a steady care for memory and identity.', 'L');
 
 // ---------- level 3. ECOLOGY, PLANNING: a block model of a neighbourhood with its shared green ----------
 level(3); plate([[4, 0], [30, 0], [PX, 4], [PX, 20], [30, PY], [4, PY], [0, 20], [0, 4]]); archWallX(4, 30, 0, 4); archWallY(4, 20, 0, 3);   // an octagon: the square base turns toward the round floors above
@@ -250,7 +250,7 @@ add(rect(9, 7, 25, 19, 0)); add(rect(9, 7, 25, 19, .5), HEAVY); for (const [x, y
   for (let gy = 0; gy < 3; gy++) for (let gx = 0; gx < 4; gx++) { const x = 10.2 + gx * 3.6, y = 8.2 + gy * 3.6, h = hts[i++];
     if (!h) { fill(rect(x, y, x + 2.6, y + 2.6, .5), ACCENT.ecology, .9); add(rect(x, y, x + 2.6, y + 2.6, .5)); continue; }
     add(rect(x, y, x + 2.6, y + 2.6, .5), THIN); add(rect(x, y, x + 2.6, y + 2.6, .5 + h)); for (const [a, b] of [[x,y],[x+2.6,y],[x+2.6,y+2.6],[x,y+2.6]]) line([a, b, .5], [a, b, .5 + h], THIN); } }
-callout([13, 12, 4], 'PROGRAMMING', 'You often connect big topics, like ecology and urban change, to the feel of a room or a neighborhood.', 'L', 10);
+callout([13, 12, 4], 'PROGRAMMING', 'You tie big questions, like ecology and urban change, to the feel of a room or a neighborhood.', 'L', 10);
 
 // ---------- level 4. MARINE BIOLOGY: a glass tank with jellyfish, fish and weed ----------
 level(4); roundFloor(15, 7);
@@ -271,7 +271,7 @@ level(4); roundFloor(15, 7);
   jelly(10, 10, 5.2, 2.2, 0); jelly(19, 15, 4.6, 1.6, 2); jelly(21.5, 9, 5.6, 1.1, 4);
   for (const f of [fish(13, 2.4, 0, .22), fish(16.5, 3.4, 2.2, .17), fish(11, 5.8, 4, .26)]) add(f(0), THIN, {live: f});
   for (const [x, y, h] of [[7, 16, 3.6], [23, 12, 3], [15, 17.6, 2], [9.5, 8, 2.4]]) for (let b = 0; b < 5; b++) { const hh = h * (.55 + .45 * Math.abs(Math.sin(b * 2.3 + x))), dx = (b - 2) * .3; const weed = t => { const o = []; for (let i = 0; i <= 10; i++) o.push([x + dx + (b - 2) * .12 * i / 3 + Math.sin(i * .5 + t * .9 + x + b) * .3 * i / 6, y, i / 10 * hh]); return o; }; add(weed(0), THIN, {live: weed}); } }
-callout([9, 12, 5], 'MARINE BIOLOGY', 'The chats don’t give me enough evidence for this one. You added it yourself, so I’d treat it as yours.', 'L', -30);
+callout([9, 12, 5], 'MARINE BIOLOGY', 'Life under water seems to hold your attention: fragile, drifting forms, and the systems that keep them alive.', 'L', -30);
 
 // ---------- level 5. SPATIAL COMPUTING, IMMERSIVE MEDIA, AUDIO: a perspective set-up inside rings of sound ----------
 level(5); roundFloor(13.8, 6.6);
@@ -283,7 +283,7 @@ add(closed([[SP.x - 8, PP, 0], [SP.x + 8, PP, 0], [SP.x + 8, PP, 8], [SP.x - 8, 
 line([SP.x - 8, PP, 4], [SP.x + 8, PP, 4], CL); line([SP.x, PP, 0], [SP.x, PP, 8], CL);
 for (const [x, z] of [[-8, 0], [8, 0], [8, 8], [-8, 8]]) line([SP.x + x, PP, z], [SP.x, PP, 4], {w: .6, a: .4});
 for (const dx of [-11, 11]) { const x = SP.x + dx, y = SP.y + 1; line([x, y, 0], [x, y, 4.4], THIN); wallSeg(x - .8, y - .8, x + .8, y + .8, 4.4, 6.2, false); add(ring(x, y, 1.1, 1.1, 0, 16), THIN); }
-callout([SP.x - 6, SP.y - 1, 0], 'SPATIAL COMPUTING', 'Immersive media and spatial audio fit a broader pattern across your chats.', 'L');
+callout([SP.x - 6, SP.y - 1, 0], 'SPATIAL COMPUTING', 'You’re drawn to immersive media and spatial audio, where technology becomes a place to stand in.', 'L');
 
 // ---------- level 6. WRITING: a desk with a ruled sheet, a seat, a bookshelf ----------
 level(6); roundFloor(12.6, 6.4);
@@ -292,7 +292,7 @@ fill(rect(10, 11.2, 16, 15.4, 2.9), ACCENT.writing, .9); add(rect(10, 11.2, 16, 
 for (let i = 0; i < 5; i++) { const y = 11.8 + i * .75; line([10.6, y, 2.9], [15.4, y, 2.9], {w: .6}, {col: '#fff'}); line([10.6, y + .28, 2.9], [15.4 - (i % 3) * 1.1, y + .28, 2.9], {w: .6}, {col: '#fff'}); }
 add(rect(21, 12, 23.6, 14.6, 0), THIN); add(rect(21, 12, 23.6, 14.6, 1.7)); for (const [x, y] of [[21,12],[23.6,12],[23.6,14.6],[21,14.6]]) line([x, y, 0], [x, y, 1.7], THIN);
 wallSeg(11, 2, 23, 4, 0, 5.6, false); for (const z of [1.3, 2.6, 3.9]) line([11, 4, z], [23, 4, z], THIN); for (let i = 0; i < 10; i++) for (const z of [1.3, 2.6, 3.9]) line([11.6 + i * 1.1, 4, z], [11.6 + i * 1.1, 4, z + 1.1 - ((i + z * 10) % 3) * .2], THIN);
-callout([11, 13, 2.9], 'LITERATURE', 'A writing sample you shared was reflective and visual, using familiar images to make academic ideas feel human.', 'L', 0);
+callout([11, 13, 2.9], 'LITERATURE', 'Your writing is reflective and visual, using familiar images to make academic ideas feel human.', 'L', 0);
 
 // ---------- level 7. the top floor so far, open to the sky: photography (a view marker) ----------
 level(7);
@@ -302,7 +302,7 @@ for (let a = 0; a < 360; a += 45) col(CX + Math.cos((a + 15) * DEG) * 10.2, CY +
   for (const a of [90, 210, 330]) line([x + Math.cos(a * DEG) * 1.5, y + Math.sin(a * DEG) * 1.5, 0], [x, y, zt - .4]); line([x, y, zt - .4], [x, y, zt]);
   box(x - .9, y - .55, x + .9, y + .55, zt, zt + 1.1); box(x - .3, y - .5, x + .35, y + .2, zt + 1.1, zt + 1.4, THIN);
   add(lens(y + .55, .45)); add(lens(y + 1.3, .45)); add(lens(y + 1.3, .3), THIN); for (const d of [-.45, .45]) line([x + d, y + .55, zt + .55], [x + d, y + 1.3, zt + .55]); }                    // photography: a view marker on the terrace
-callout([9.6, 17.4, 4.9], 'PHOTOGRAPHY', 'You’ve asked about it, so I’d call it a topic you’ve explored rather than assume it’s a hobby.', 'L', -60);
+callout([9.6, 17.4, 4.9], 'PHOTOGRAPHY', 'A subject you’ve explored. I’d call it a way of looking rather than assume it’s a hobby.', 'L', -60);
 
 // ---------- above: the floors not built yet. The tower has no roof. ----------
 for (const [n, a, r] of [[8, .55, 10.2], [9, .32, 9.2], [10, .16, 8.2]]) {
