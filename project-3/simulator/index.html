@@ -145,12 +145,14 @@ function draw(){ctx.clearRect(0,0,cv.width,cv.height);
 const R=rng(7);ctx.fillStyle='rgba(0,0,0,.025)';for(let i=0;i<900;i++)ctx.fillRect(R()*cv.width,R()*cv.height,1.2,1.2);
 for(let s=0;s<=cur&&s<6;s++){const L=steps[s];if(!L)continue;const done=s<cur?L.length:L.length*prog;
 L.forEach((o,i)=>{const t=Math.max(0,Math.min(1,done-i));if(t<=0)return;o.t=='pt'?dot(o,t):stroke(o,t)})}}
-function frame(ts){if(!playing)return;const dt=Math.min(60,ts-(last||ts));last=ts;const L=steps[cur].length||1,spd=[0,.5,1,2,4,9][+$('sSpd').value];
-prog+=dt/1000*spd*Math.max(1.2,Math.sqrt(L)*1.4)/L;
+function frame(ts){if(!playing)return;const dt=Math.min(60,ts-(last||ts));last=ts;const spd=[0,.5,1,2,4,9][+$('sSpd').value];
+// One whole run takes about RUN seconds at the middle speed; each step gets a share by how much it draws.
+const wt=s=>{const n=steps[s].length||1;return n/Math.max(1.2,Math.sqrt(n)*1.4)},all=[0,1,2,3,4,5].reduce((a,s)=>a+wt(s),0);
+prog+=dt/1000*(spd/2)/((RUN-2.8)*wt(cur)/all);
 if(prog>=1){prog=1;if(auto&&cur<5){cur++;prog=0;pause=500}else{playing=false;renderSteps();$('bPlay').textContent='Play steps';draw();return}renderSteps()}
 if(pause>0){pause-=dt;prog=0}
 draw();requestAnimationFrame(frame)}
-let auto=false,pause=0;
+let auto=false,pause=0;const RUN=60;
 function go(from,a){cur=from;prog=0;auto=a;playing=true;last=0;pause=a&&from==0?300:0;$('bPlay').textContent=a?'Pause':'Play steps';renderSteps();requestAnimationFrame(frame)}
 $('bPlay').onclick=()=>{if(playing&&auto){playing=false;$('bPlay').textContent='Resume';return}if(!playing&&$('bPlay').textContent=='Resume'){auto=true;playing=true;last=0;$('bPlay').textContent='Pause';requestAnimationFrame(frame);return}go(0,true)};
 $('bNext').onclick=()=>{if(playing){playing=false}if(cur>=5&&prog>=1){cur=0;prog=0;go(0,false);return}if(prog>=1)go(cur+1,false);else go(cur,false)};
