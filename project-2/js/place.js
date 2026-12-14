@@ -17,8 +17,8 @@ const THIN  = {w: .7, a: .62};                    // light solid line
 const AXIS  = {w: .6, a: .2, dash: [20, 5, 2, 5]};// construction lines
 
 // ---------- view ----------
-const DW = 1600, DH = 2120;                       // the page is drawn in a 1600 x 2120 space and scaled to the window's width
-const K = 11.5, OX = 750, OY = 1540;
+const DW = 1600, DH = 2700;                       // the page is drawn in a 1600 x 2700 space and scaled to the window's width
+const K = 11.5, OX = 750, OY = 2130;
 const TURN_X = 30, TURN_Y = 30, DEPTH = 1;        // the view: 30 / 30 is a true isometric
 const rad = d => d * Math.PI / 180;
 const LOW = .56;                                  // below 1 = seen from lower down, so the floors of the tower do not hide each other
@@ -108,7 +108,7 @@ function fishPts(i, time) {                          // a fish circling the pond
 // ---------- the tower ----------
 // A plate of 34 x 24 on every floor, floors FLOOR apart. From the ground up:
 // site and entrance, design, history, planning, marine biology, the floor that was not read, spatial media, writing, roof.
-const PX = 34, PY = 24, FLOOR = 11.5, SLAB = .8;
+const PX = 34, PY = 24, FLOOR = 17, SLAB = .8;
 const level = n => { BASE = [0, 0, n * FLOOR]; GROUP = n; };
 const levelY = n => P(PX / 2, PY / 2, n * FLOOR)[1];   // where a level sits down the page
 // The tower is built from a kit of parts, so no two floors have the same outline:
@@ -148,18 +148,9 @@ function flight(p0, p1, wide, steps) {               // a stair flight from p0 t
   for (const k of [0, 1]) { const o = []; for (let i = 0; i < steps; i++) { const a = at(i / steps, k), b = at((i + 1) / steps, k); o.push(a, [b[0], b[1], a[2]]); } o.push(at(1, k)); add(o); }
   for (let i = 0; i <= steps; i++) { const a = at(i / steps, 0), b = at(i / steps, 1); line(a, b, THIN); if (i < steps) { const n = at((i + 1) / steps, 0), m = at((i + 1) / steps, 1); line([n[0], n[1], a[2]], [m[0], m[1], a[2]], THIN); } }
 }
-const outside = up => flight([PX + 1, up ? 21 : 3, 0], [PX + 1, up ? 3 : 21, FLOOR], [2.6, 0], 16);   // the stair on the outside of the tower, one flight per floor
+const outside = up => flight([PX + 1, up ? 22 : 2, 0], [PX + 1, up ? 2 : 22, FLOOR], [2.6, 0], 24);   // the stair on the outside of the tower, one flight per floor
 
-// ---------- the colour: a flowing shape behind the tower, missing where the machine did not read ----------
 GROUP = 99;
-{ const y = levelY, R = 66;
-  blob(470, y(9.25), 660, y(-1.25) - y(9.25), 90);                  // the spine behind the tower
-  blob(800, y(9.25), 700, y(7) - y(9.25), R);                       // right: roof and writing
-  blob(90, y(7) + 14, 710, y(6) - y(7) - 14, R);                    // left: spatial media
-  blob(800, y(5), 760, y(3) - y(5), R);                             // right: marine biology and planning
-  blob(40, y(3) + 14, 760, y(1) - y(3) - 14, R);                    // left: history and design
-  blob(800, y(1) + 14, 690, y(-1.25) - y(1) - 14, R);               // right: the ground
-  blob(0, y(6) + 26, DW, y(5) - y(6) - 52, 0, true); }              // the storey that was not read: no colour at all
 marks.push({head: '295 CHATS', body: 'I scanned the titles of 295 chats from 2023–2026 and read several conversations. I didn’t read every message, so this is a pattern-based impression.', x: 1196, y: 150, cost: 120, group: 99});
 GROUP = -1;
 
@@ -178,7 +169,7 @@ for (const sx of [-1, 1]) { const x = POND.x + sx * 13.8; add(ring(x, POND.y, 1.
 // gardening: a planter with shrubs
 wallSeg(42, 32, 53, 36.5, 0, 1.3, false); for (const [x, y, r] of [[44.2, 34.2, 1.3], [47.5, 34, 1.5], [50.8, 34.4, 1.2]]) shrub(x, y, r, 1.3);
 note([POND.x - 5, POND.y], 'FISHING', -110, 30); note([47.5, 34.2, 1.3], 'GARDENING', 90, 30);
-marks.push({head: 'THE PLACE-CENTERED MAKER', body: 'Someone who notices how spaces, objects, and systems shape people’s feelings and daily lives, then tries to make them more meaningful, useful, and connected to their surroundings.', x: COL.R, y: levelY(-2.75), cost: 120, group: -1});
+marks.push({head: 'THE PLACE-CENTERED MAKER', body: 'Someone who notices how spaces, objects, and systems shape people’s feelings and daily lives, then tries to make them more meaningful, useful, and connected to their surroundings.', x: COL.R, y: levelY(0) + 330, cost: 120, group: -1});
 // dimension strings, north arrow, graphic scale
 line([0, 32], [PX, 32]); for (const x of [0, PX]) { line([x, PY + 1.5], [x, 33.6], THIN); tick(x, 32); }
 line([42, 0], [42, PY]); for (const y of [0, PY]) { line([PX + 1.5, y], [43.6, y], THIN); tick(42, y); }
@@ -254,7 +245,6 @@ level(5);
   for (const [x, dx] of [[0, 1], [PX, -1]]) for (const [y, dy] of [[0, 1], [PY, -1]]) for (const [z, dz] of [[0, 1], [z1, -1]]) {
     const st = z ? KNOWN : HEAVY; line([x + dx * g, y, z], [x, y, z], st); line([x, y, z], [x, y + dy * g, z], st); line([x, y, z], [x, y, z + dz * g * .7], KNOWN); }
   line([0, 0], [PX, PY], {w: .6, a: .3}); line([PX, 0], [0, PY], {w: .6, a: .3}); }
-callout([17, 12, 4], 'NOT READ', 'I’ve left out family details.', 'R', 0);
 
 // ---------- level 6. SPATIAL COMPUTING, IMMERSIVE MEDIA, AUDIO: a perspective set-up inside rings of sound ----------
 level(6); plate([[7, 0], [27, 0], [PX, 7], [PX, 17], [27, PY], [7, PY], [0, 17], [0, 7]]); archWallX(7, 27, 0, 3); archWallY(7, 17, 0, 2);   // an octagon
@@ -278,18 +268,20 @@ add(rect(21, 12, 23.6, 14.6, 0), THIN); add(rect(21, 12, 23.6, 14.6, 1.7)); for 
 wallSeg(10, 1, 24, 3, 0, 5.6, false); for (const z of [1.3, 2.6, 3.9]) line([10, 3, z], [24, 3, z], THIN); for (let i = 0; i < 12; i++) for (const z of [1.3, 2.6, 3.9]) line([10.6 + i * 1.1, 3, z], [10.6 + i * 1.1, 3, z + 1.1 - ((i + z * 10) % 3) * .2], THIN);
 callout([11, 13, 2.9], 'WRITING', 'Reflective and visual, using familiar images and metaphors to make academic ideas feel human.', 'L', 0);
 
-// ---------- level 8. the roof: photography (a view marker with its cone of view), a mast, the lifted roof frame ----------
+// ---------- level 8. the top floor so far, open to the sky: photography (a view marker) ----------
 level(8);
-plate(ring(CX, CY, 11.5, 11.5, 0, 56).slice(0, 56).map(q => [q[0], q[1]]), false);
-add(ring(CX, CY, 11.5, 11.5, 1.3, 56)); for (let a = 0; a < 360; a += 6) line([CX + Math.cos(a * DEG) * 11.5, CY + Math.sin(a * DEG) * 11.5, 0], [CX + Math.cos(a * DEG) * 11.5, CY + Math.sin(a * DEG) * 11.5, 1.3], THIN);   // parapet rail
-lathe(CX, CY, [[7.5, 0], [7.5, 3.4]]);                                                                       // the drum
-{ const R0 = 7.5, z0 = 3.4, dome = a => [Math.cos(a) * R0, z0 + Math.sin(a) * R0 * .92];
-  for (const a of [20, 40, 60, 78]) { const [r, z] = dome(a * DEG); add(ring(CX, CY, r, r, z, 40), THIN); }
-  for (let m = 0; m < 12; m++) { const o = []; for (let i = 0; i <= 12; i++) { const [r, z] = dome(i / 12 * 82 * DEG); o.push([CX + Math.cos(m * 30 * DEG) * r, CY + Math.sin(m * 30 * DEG) * r, z]); } add(o, m % 3 ? THIN : KNOWN); }
-  for (const a of SIL) { const o = []; for (let i = 0; i <= 12; i++) { const [r, z] = dome(i / 12 * 82 * DEG); o.push([CX + Math.cos(a) * r, CY + Math.sin(a) * r, z]); } add(o); }
-  lathe(CX, CY, [[1.3, z0 + 6.8], [1.3, z0 + 9.4], [0, z0 + 11]]); line([CX, CY, z0 + 11], [CX, CY, z0 + 22]); line([CX, CY, z0 + 11], [CX, CY, z0 + 28], CL); for (const z of [15, 18, 21]) line([CX - 1.4, CY, z0 + z], [CX + 1.4, CY, z0 + z], THIN); }
+plate(ring(CX, CY, 13, 13, 0, 56).slice(0, 56).map(q => [q[0], q[1]]), false);
+for (let a = 0; a < 360; a += 45) col(CX + Math.cos((a + 15) * DEG) * 11.6, CY + Math.sin((a + 15) * DEG) * 11.6, FLOOR * 1.15 + (a % 90 ? 0 : 5));   // columns left standing, waiting for the next floor
 add(ring(8.2, 18.6, 1.5, 1.5, 0, 24)); fill([[9.2, 17.6], [7, 17.2], [8.6, 15.8]], '#000', 1);                    // photography: a view marker on the terrace
 callout([8.2, 18.6, 0], 'PHOTOGRAPHY', 'A topic explored, not assumed to be a hobby.', 'L', -60);
+
+// ---------- above: the floors not built yet. The tower has no roof. ----------
+for (const [n, a] of [[9, .55], [10, .32], [11, .16]]) {
+  level(n); const st = {w: .9, a, dash: [7, 6]};
+  add(closed(n % 2 ? rectPoly(0, 0, PX, PY).map(q => [q[0], q[1], 0]) : ring(CX, CY, 13, 13, 0, 56)), st);
+  for (const [x, y] of [[1, PY - 1], [PX - 1, PY - 1], [PX - 1, 1], [1, 1]]) line([x, y, n === 9 ? -FLOOR * .4 : 0], [x, y, FLOOR], {w: .7, a: a * .8, dash: [4, 6]});
+}
+level(9); line([CX, CY, -FLOOR], [CX, CY, FLOOR * 3.2], CL);
 
 // ---------- timing: marks are drafted one after another ----------
 marks.forEach((m, i) => { m.i = i; }); marks.sort((a, b) => (b.group - a.group) || (a.i - b.i));
