@@ -1,7 +1,7 @@
 // Project 2: Portrait in the Cyber Space.
 // A person as a machine described them, drafted as a place. Everything is drawn on one canvas.
 //
-// The place is one room laid out on a ground plan (x to the right, y toward the viewer, z up) and shown
+// The place is a tower: every floor is laid out on a plan (x to the right, y toward the viewer, z up) and shown
 // in an isometric view. Each line is added to a list in the order the machine "drafts" it:
 // lines = what it says it knows or guesses, nothing = what it did not read.
 //
@@ -22,20 +22,22 @@ const THIN  = {w: .7, a: .62};                    // light solid line
 const AXIS  = {w: .6, a: .2, dash: [20, 5, 2, 5]};// construction lines
 
 // ---------- view ----------
-const K = 12.4, OX = 478, OY = 372;                // design space is 1600 x 900
-const TURN_X = 12, TURN_Y = 38, DEPTH = .6;       // a low, wide view: the long side runs almost level across the page, the short side recedes
+const K = 6.2, OX = 985, OY = 752;                // design space is 1600 x 900
+const TURN_X = 30, TURN_Y = 30, DEPTH = 1;        // the view: 30 / 30 is a true isometric
 const rad = d => d * Math.PI / 180;
-const AX = [Math.cos(rad(TURN_X)), Math.sin(rad(TURN_X))], AY = [-Math.cos(rad(TURN_Y)) * DEPTH, Math.sin(rad(TURN_Y)) * DEPTH];
+const LOW = .56;                                  // below 1 = seen from lower down, so the floors of the tower do not hide each other
+const AX = [Math.cos(rad(TURN_X)), Math.sin(rad(TURN_X)) * LOW], AY = [-Math.cos(rad(TURN_Y)) * DEPTH, Math.sin(rad(TURN_Y)) * DEPTH * LOW];
 const P = (x, y, z = 0) => [OX + (x * AX[0] + y * AY[0]) * K, OY + (x * AX[1] + y * AY[1]) * K - z * K];
 
 // ---------- the list of marks ----------
 const marks = [];
+let BASE = [0, 0, 0];                               // where the next marks are placed: [x, y, height]. Each floor sets it.
 function add(pts, style = KNOWN, extra = {}) {
-  const p = extra.screen ? pts : pts.map(q => P(q[0], q[1], q[2] || 0));
+  const B = BASE, p = extra.screen ? pts : pts.map(q => P(q[0] + B[0], q[1] + B[1], (q[2] || 0) + B[2]));
   let len = 0; const cum = [0];
   for (let i = 1; i < p.length; i++) { len += Math.hypot(p[i][0] - p[i-1][0], p[i][1] - p[i-1][1]); cum.push(len); }
   marks.push({p, cum, len: Math.max(len, 1), w: style.w || 1, a: style.a ?? 1, dash: style.dash || null,
-              col: extra.col || '#000', fill: extra.fill || null, fa: extra.fa ?? .78, live: extra.live || null, fade: extra.fade || null, cost: extra.fill ? 90 : Math.max(len, 12)});
+              col: extra.col || '#000', fill: extra.fill || null, fa: extra.fa ?? .78, live: extra.live || null, base: B, fade: extra.fade || null, cost: extra.fill ? 90 : Math.max(len, 12)});
 }
 const line = (a, b, s, e) => add([a, b], s, e);
 const closed = pts => pts.concat([pts[0]]);
@@ -60,7 +62,7 @@ function lathe(cx, cy, prof, s = KNOWN) {            // a turned shape: [radius,
 function legs(x0, y0, x1, y1, z, inset = .5) { for (const [x, y] of [[x0+inset,y0+inset],[x1-inset,y0+inset],[x1-inset,y1-inset],[x0+inset,y1-inset]]) line([x, y, 0], [x, y, z], THIN); }
 function arc(cx, cy, r, a0, a1, z = 0, n = 18) { const o = []; for (let i = 0; i <= n; i++) { const a = a0 + (a1 - a0) * i / n; o.push([cx + Math.cos(a) * r, cy + Math.sin(a) * r, z]); } return o; }
 const CL = {w: .6, a: .5, dash: [14, 4, 2, 4]};    // centre line
-const WALL = 5, T = 1.4;                          // wall height at the cut, wall thickness
+const WALL = 4, T = 1;                          // wall height at the cut, wall thickness
 function wallSeg(x0, y0, x1, y1, z0 = 0, z1 = WALL, hatch = true) {   // a piece of cut wall: outline, and hatching on the cut face
   add(rect(x0, y0, x1, y1, z0), z0 ? KNOWN : HEAVY); for (const [x, y] of [[x0,y0],[x1,y0],[x1,y1],[x0,y1]]) line([x, y, z0], [x, y, z1]);
   add(rect(x0, y0, x1, y1, z1), KNOWN); if (!hatch) return;
@@ -80,7 +82,7 @@ function treeSym(x, y, r, h) {                       // landscape plan symbol fo
 function shrub(x, y, r, z) { const o = []; for (let i = 0; i <= 40; i++) { const a = i / 40 * Math.PI * 2; const k = 1 + .16 * Math.abs(Math.sin(a * 3.5)); o.push([x + Math.cos(a) * r * k, y + Math.sin(a) * r * k, z]); } add(o); add(ring(x, y, .18, .18, z, 8), THIN); }
 function tick(x, y) { line([x - .8, y + .8], [x + .8, y - .8]); }                                    // dimension tick
 function bubble(x, y) { add(ring(x, y, 1.9, 1.9, 0, 28)); }                                            // grid bubble
-const POND = {x: 40, y: 42, rx: 7.5, ry: 4.8}, SP = {x: 63, y: 38}, PP = 26;   // pond; station point and picture plane of the perspective set-up
+const POND = {x: -30, y: 34, rx: 7.5, ry: 4.8}, SP = {x: 17, y: 17}, PP = 6;   // pond; station point and picture plane of the perspective set-up
 function fishPts(i, time) {                          // a fish circling the pond
   const a = i * 2.3 + time * (.10 + i * .025), rx = POND.rx * (.42 + i * .13), ry = POND.ry * (.42 + i * .13);
   const cx = POND.x + Math.cos(a) * rx, cy = POND.y + Math.sin(a) * ry;
@@ -89,101 +91,117 @@ function fishPts(i, time) {                          // a fish circling the pond
   return [q(-1.5, .5), q(-.9, 0), q(-.3, .38), q(.5, .28), q(1.1, 0), q(.5, -.28), q(-.3, -.38), q(-.9, 0), q(-1.5, -.5)];
 }
 
-// ---------- 1. grid lines with bubbles ----------
-for (const x of [0, 40, 80]) { line([x, -9], [x, 60], CL); bubble(x, -10.9); }
-for (const y of [0, 25, 50]) { line([-7, y], [90, y], CL); bubble(-8.9, y); }
-
-// ---------- 2. the room: cut walls with hatching, a door on two sides, two windows ----------
-wallSeg(-T, -T, 50, 0); windowSeg(50, -T, 62, 0); wallSeg(62, -T, 80 + T, 0);                 // north
-wallSeg(80, 0, 80 + T, 14); windowSeg(80, 14, 80 + T, 26); wallSeg(80, 26, 80 + T, 50);        // east
-wallSeg(-T, 50, 8, 50 + T); wallSeg(14, 50, 80 + T, 50 + T);                                  // south, with a door
-wallSeg(-T, 0, 0, 20); wallSeg(-T, 26, 0, 50);                                                // west, with a door
-line([8, 50], [8, 44]); add(arc(8, 50, 6, -Math.PI / 2, 0), THIN);                             // door leaves and swings
-line([0, 20], [6, 20]); add(arc(0, 20, 6, 0, Math.PI / 2), THIN);
-
-// ---------- 3. dimension strings, north arrow, graphic scale ----------
-line([0, 57], [80, 57]); for (const x of [0, 40, 80]) { line([x, 52.6], [x, 58.4], THIN); tick(x, 57); }
-line([87, 0], [87, 50]); for (const y of [0, 25, 50]) { line([82.6, y], [88.4, y], THIN); tick(87, y); }
-add(ring(-9, 37, 3, 3, 0, 36)); fill([[-9, 34], [-7.6, 39], [-9, 38], [-10.4, 39]], '#000', 1); line([-9, 33], [-9, 41], THIN);
-for (let i = 0; i < 4; i++) { if (i % 2 == 0) fill(rect(56 + i * 5, 62, 61 + i * 5, 63), '#000', 1); add(rect(56 + i * 5, 62, 61 + i * 5, 63)); }
-
-// ---------- 4. the ground: contours with spot levels ----------
-for (let c = 0; c < 5; c++) { const o = []; for (let x = 0; x <= 80; x += 1.5) o.push([x, 4 + c * 10.4 + 3 * Math.sin(x * .11 + c * 1.1)]); add(o, {w: .6, a: .28}); }
-for (const [x, y] of [[22, 22], [58, 12], [48, 34], [74, 40], [14, 46]]) { line([x - .7, y], [x + .7, y], THIN); line([x, y - .7], [x, y + .7], THIN); }
-
-// ---------- 5. DESIGN: a drafting table with a sheet and parallel bar, a stool, a plan chest ----------
-fill(rect(8, 6, 22, 13, 3), ACCENT.design, .82);
-wallSeg(8, 6, 22, 13, 2.7, 3, false); legs(8, 6, 22, 13, 2.7);
-add(rect(10, 7, 19, 12, 3)); add(rect(11.2, 8, 17.8, 11, 3), THIN); line([14.5, 8, 3], [14.5, 11, 3], THIN); line([11.2, 9.6, 3], [14.5, 9.6, 3], THIN);   // the sheet: a small plan
-line([8.6, 12.4, 3], [21.4, 12.4, 3]); line([8.6, 12.1, 3], [21.4, 12.1, 3], THIN);                                                                       // parallel bar
-lathe(25, 15, [[1.05, 1.9], [1.05, 2.1]]); line([25, 15, 0], [25, 15, 1.9], THIN); add(ring(25, 15, 1.05, 1.05, 0, 20), THIN);
-wallSeg(3, 1, 17, 3.6, 0, 2.6, false); for (const z of [.65, 1.3, 1.95]) line([3, 3.6, z], [17, 3.6, z], THIN);
-
-// ---------- 6. HISTORY, HERITAGE: a colonnade (cut columns, centre lines, beam) and an arch ----------
-for (const x of [44, 50, 56, 62]) {
-  fill(ring(x, 7, 1.05, 1.05, 0, 24), ACCENT.history, .85); lathe(x, 7, [[1.05, 0], [1.05, 10]]);
-  line([x - 2.4, 7], [x + 2.4, 7], CL); line([x, 4.6], [x, 9.4], CL);
+// ---------- the tower ----------
+// A plate of 34 x 24 on every floor, floors FLOOR apart. From the ground up:
+// site and entrance, design, history, planning and community, the floor that was not read, spatial media, writing, roof.
+const PX = 34, PY = 24, FLOOR = 13, SLAB = .8;
+const level = n => { BASE = [0, 0, n * FLOOR]; };
+function storey(walls = true) {                      // slab, two cut back walls with hatching and windows, four columns, the core
+  add(rect(0, 0, PX, PY, -SLAB), THIN); add(rect(0, 0, PX, PY, 0), HEAVY); for (const [x, y] of [[0, PY], [PX, PY], [PX, 0]]) line([x, y, -SLAB], [x, y, 0]);
+  if (walls) { wallSeg(0, -T, 12, 0); windowSeg(12, -T, 22, 0); wallSeg(22, -T, PX, 0); wallSeg(-T, -T, 0, 8); windowSeg(-T, 8, 0, 16); wallSeg(-T, 16, 0, PY); }
+  for (const [x, y] of [[0, PY - 1], [PX - 1, PY - 1], [PX - 1, 0]]) { add(rect(x, y, x + 1, y + 1, 0)); for (const [a, c] of [[x, y], [x + 1, y], [x + 1, y + 1], [x, y + 1]]) line([a, c, 0], [a, c, FLOOR - SLAB], THIN); }
+  add(rect(27, 1, 32, 6, 0)); line([27, 1], [32, 6], THIN); line([32, 1], [27, 6], THIN); for (const [x, y] of [[27, 6], [32, 6], [32, 1]]) line([x, y, 0], [x, y, FLOOR - SLAB], {w: .6, a: .4});   // lift and stair core
 }
-add(rect(42.6, 5.9, 63.4, 8.1, 10)); add(rect(42.6, 5.9, 63.4, 8.1, 11.2)); for (const [x, y] of [[42.6,5.9],[63.4,5.9],[63.4,8.1],[42.6,8.1]]) line([x, y, 10], [x, y, 11.2]);
-{ const gx = 35, gy = 9, half = 2.8, spring = 4.4, face = x => [[x, gy - half, 0], ...arc(0, 0, half, Math.PI, 0, 0, 20).map(q => [x, gy + q[0], spring + q[1]]), [x, gy + half, 0]];
-  add(rect(gx, gy - 5.5, gx + T, gy + 5.5, 0), HEAVY); add(rect(gx, gy - 5.5, gx + T, gy + 5.5, 9.6));
-  for (const [x, y] of [[gx, gy - 5.5], [gx + T, gy - 5.5], [gx + T, gy + 5.5], [gx, gy + 5.5]]) line([x, y, 0], [x, y, 9.6]);
-  add(face(gx)); add(face(gx + T), THIN);
-  line([gx, gy, 0], [gx, gy, 11], CL); line([gx, gy - half - 1, spring], [gx, gy + half + 1, spring], CL); line([gx, gy, spring], [gx, gy + half * .707, spring + half * .707], THIN); }   // centre lines and the radius
+function levelMark(n) {                              // level marker beside the tower: leader, target
+  const z = n * FLOOR, c = P(-9, PY + 9, z), r = 7, o = []; BASE = [0, 0, 0];
+  line([0, PY, z], [-9, PY + 9, z], THIN); line([-12, PY + 12, z], [-9, PY + 9, z]);
+  for (let i = 0; i <= 28; i++) { const a = i / 28 * Math.PI * 2; o.push([c[0] + Math.cos(a) * r, c[1] + Math.sin(a) * r]); }
+  add([[c[0], c[1]], [c[0] + r, c[1]], ...o.slice(0, 8), [c[0], c[1]]], KNOWN, {fill: '#000', fa: 1, screen: true});
+  add([[c[0], c[1]], [c[0] - r, c[1]], ...o.slice(14, 22), [c[0], c[1]]], KNOWN, {fill: '#000', fa: 1, screen: true});
+  add(o, KNOWN, {screen: true});
+}
 
-// ---------- 7. ECOLOGY, PLANNING: trees as plan symbols with their heights; a block model of a neighbourhood ----------
-treeSym(73, 7, 3.4, 12); treeSym(6, 44, 3, 9.5); treeSym(71, 19, 2.2, 7);
-add(rect(39, 14, 52, 23.4, 0), HEAVY); add(rect(39, 14, 52, 23.4, .5)); for (const [x, y] of [[39,14],[52,14],[52,23.4],[39,23.4]]) line([x, y, 0], [x, y, .5]);
-{ const hts = [3.4, 7.2, 2.4, 5, 1.8, 0, 8.6, 3, 5.6, 2.2, 3.8, 2.8]; let i = 0;
-  for (let gy = 0; gy < 3; gy++) for (let gx = 0; gx < 4; gx++) { const x = 40 + gx * 3, y = 15 + gy * 2.8, h = hts[i++];
-    if (!h) { fill(rect(x, y, x + 2.1, y + 1.9, .5), ACCENT.justice, .8); add(rect(x, y, x + 2.1, y + 1.9, .5)); continue; }     // COMMUNITIES: the shared green in the middle of the blocks
-    add(rect(x, y, x + 2.1, y + 1.9, .5), THIN); add(rect(x, y, x + 2.1, y + 1.9, .5 + h)); for (const [a, b] of [[x,y],[x+2.1,y],[x+2.1,y+1.9],[x,y+1.9]]) line([a, b, .5], [a, b, .5 + h], THIN); } }
-
-// ---------- 8. COMMUNITIES: a round table with seats ----------
-fill(ring(17, 45, 2.8, 2.8, 2.5, 32), ACCENT.justice, .6); lathe(17, 45, [[2.8, 2.3], [2.8, 2.5]]); line([17, 45, 0], [17, 45, 2.3], THIN);
-for (let i = 0; i < 6; i++) { const a = i / 6 * Math.PI * 2 + .3, x = 17 + Math.cos(a) * 4.3, y = 45 + Math.sin(a) * 4.3; add(ring(x, y, .85, .85, 0, 16), THIN); add(ring(x, y, .85, .85, 1.6, 16)); }
-
-// ---------- 9. SPATIAL COMPUTING, IMMERSIVE MEDIA, AUDIO: a perspective set-up (station point, cone of vision, picture plane) inside rings of sound ----------
-for (let i = 0; i < 7; i++) add(ring(SP.x, SP.y, 1.5 + i), {w: 1}, {col: ACCENT.spatial, live: t => ring(SP.x, SP.y, 1.5 + (i + t * .4) % 7), fade: t => 1 - ((i + t * .4) % 7) / 7 * Math.min(1, t / 5) * .85});
-add(ring(SP.x, SP.y, .7, .7, 0, 16)); line([SP.x - 1.3, SP.y], [SP.x + 1.3, SP.y]); line([SP.x, SP.y - 1.3], [SP.x, SP.y + 1.3]);
-line([SP.x, SP.y], [SP.x, PP - 9], CL);
-for (const dx of [-7, 7]) line([SP.x, SP.y], [SP.x + dx * 1.75, SP.y - (SP.y - PP) * 1.75], THIN);
-add(closed([[SP.x - 8, PP, 0], [SP.x + 8, PP, 0], [SP.x + 8, PP, 9], [SP.x - 8, PP, 9]])); line([SP.x - 8, PP, 0], [SP.x + 8, PP, 0], HEAVY);
-line([SP.x - 8, PP, 4.5], [SP.x + 8, PP, 4.5], CL); line([SP.x, PP, 0], [SP.x, PP, 9], CL);                                  // horizon line and centre of vision
-for (const [x, z] of [[-8, 0], [8, 0], [8, 9], [-8, 9]]) line([SP.x + x, PP, z], [SP.x, PP, 4.5], {w: .6, a: .4});       // lines to the vanishing point
-for (const [dx, dy] of [[-9.5, 0], [9.5, 0]]) { const x = SP.x + dx, y = SP.y + dy; line([x, y, 0], [x, y, 4.6], THIN); wallSeg(x - .8, y - .8, x + .8, y + .8, 4.6, 6.6, false); add(ring(x, y, 1.1, 1.1, 0, 16), THIN); }   // speakers on stands
-
-// ---------- 10. WRITING: a desk with a ruled sheet, a seat, a bookshelf ----------
-wallSeg(3, 29, 12, 34.5, 2.6, 2.9, false); legs(3, 29, 12, 34.5, 2.6);
-fill(rect(4.4, 30, 9.4, 33.6, 2.9), ACCENT.writing, .85); add(rect(4.4, 30, 9.4, 33.6, 2.9));
-for (let i = 0; i < 5; i++) { const y = 30.5 + i * .65; line([4.9, y, 2.9], [8.9, y, 2.9], {w: .6}, {col: '#fff'}); line([4.9, y + .25, 2.9], [8.9 - (i % 3) * .9, y + .25, 2.9], {w: .6}, {col: '#fff'}); }   // lettering guide lines
-add(rect(13.4, 30.6, 15.8, 33, 0), THIN); add(rect(13.4, 30.6, 15.8, 33, 1.7)); for (const [x, y] of [[13.4,30.6],[15.8,30.6],[15.8,33],[13.4,33]]) line([x, y, 0], [x, y, 1.7], THIN);
-wallSeg(.2, 37, 2.2, 47, 0, 7.8, false); for (const z of [1.3, 2.6, 3.9, 5.2, 6.5]) line([2.2, 37, z], [2.2, 47, z], THIN); for (let i = 0; i < 9; i++) for (const z of [3.9, 5.2]) line([2.2, 37.6 + i * 1.05, z], [2.2, 37.6 + i * 1.05, z + 1.1 - ((i + z * 10) % 3) * .2], THIN);
-
-// ---------- 11. NOT READ: an empty volume, only its corners, crossed out on the floor ----------
-{ const x0 = 18, y0 = 26, x1 = 31, y1 = 38, z1 = 10, g = 2.8;
-  for (const [x, dx] of [[x0, 1], [x1, -1]]) for (const [y, dy] of [[y0, 1], [y1, -1]]) for (const [z, dz] of [[0, 1], [z1, -1]]) {
-    const st = z ? KNOWN : HEAVY; line([x + dx * g, y, z], [x, y, z], st); line([x, y, z], [x, y + dy * g, z], st); line([x, y, z], [x, y, z + dz * g], KNOWN); }
-  line([x0, y0], [x1, y1], {w: .6, a: .35}); line([x1, y0], [x0, y1], {w: .6, a: .35}); }
-
-// ---------- 12. TOPICS ONLY EXPLORED, in the same room ----------
+// ---------- 0. the site: grid, contours and spot levels, trees, water, planter ----------
+for (const x of [0, PX]) { line([x, -20], [x, 46], CL); bubble(x, -21.9); }
+for (const y of [0, PY]) { line([-20, y], [56, y], CL); bubble(-21.9, y); }
+for (let c = 0; c < 7; c++) { const o = []; for (let x = -110; x <= 120; x += 2) o.push([x + c * 6, x * -.55 + c * 15 - 20 + 5 * Math.sin(x * .07 + c * 1.3)]); add(o, {w: .6, a: .3}); }
+for (const [x, y] of [[-14, 12], [46, 8], [-40, 48], [60, 40], [20, 44], [-52, 20]]) { line([x - .9, y], [x + .9, y], THIN); line([x, y - .9], [x, y + .9], THIN); }
+treeSym(-14, 2, 4.4, 14); treeSym(48, 22, 3.6, 10); treeSym(-46, 38, 3, 8); treeSym(66, 4, 2.8, 7); treeSym(-8, 42, 2.4, 6);
 // fishing: water, drawn with a water hatch, and a section line cut through it
-add(ring(POND.x, POND.y, POND.rx, POND.ry, 0, 60, .04, 1)); add(ring(POND.x, POND.y, POND.rx + .7, POND.ry + .7, 0, 60, .04, 1), THIN);
+add(ring(POND.x, POND.y, POND.rx, POND.ry, 0, 60, .04, 1)); add(ring(POND.x, POND.y, POND.rx + .8, POND.ry + .8, 0, 60, .04, 1), THIN);
 for (let j = -3; j <= 3; j++) { const y = POND.y + j * 1.15, w = POND.rx * Math.sqrt(Math.max(0, 1 - (j * 1.15 / POND.ry) ** 2)) - 1; for (let x = POND.x - w + (j % 2 ? .8 : 0); x < POND.x + w - 1.2; x += 3.1) line([x, y], [x + 1.7, y], {w: .6, a: .55}); }
 for (let i = 0; i < 3; i++) add(fishPts(i, 0), THIN, {live: t => fishPts(i, t)});
 line([POND.x - 12, POND.y], [POND.x + 12, POND.y], {w: 1.4, dash: [16, 4, 3, 4]});
-for (const sx of [-1, 1]) { const x = POND.x + sx * 13.6; add(ring(x, POND.y, 1.6, 1.6, 0, 24)); fill([[x - 1.6, POND.y], [x + 1.6, POND.y], [x, POND.y - 2.6]], '#000', 1); }
+for (const sx of [-1, 1]) { const x = POND.x + sx * 13.8; add(ring(x, POND.y, 1.8, 1.8, 0, 24)); fill([[x - 1.8, POND.y], [x + 1.8, POND.y], [x, POND.y - 3]], '#000', 1); }
 // gardening: a planter with shrubs
-wallSeg(25, 18.5, 34, 22.5, 0, 1.2, false); for (const [x, y, r] of [[26.8, 20.5, 1.1], [29.5, 20.2, 1.3], [32.2, 20.8, 1]]) shrub(x, y, r, 1.2);
-// photography: a view marker and its cone of view
-add(ring(55, 46, 1.5, 1.5, 0, 24)); fill([[53.9, 45], [53.6, 47.3], [51.7, 45.6]], '#000', 1); line([55, 46], [45.5, 40], THIN); line([55, 46], [44, 46.8], THIN);
+wallSeg(42, 32, 53, 36.5, 0, 1.3, false); for (const [x, y, r] of [[44.2, 34.2, 1.3], [47.5, 34, 1.5], [50.8, 34.4, 1.2]]) shrub(x, y, r, 1.3);
+// dimension strings, north arrow, graphic scale
+line([0, 32], [PX, 32]); for (const x of [0, PX]) { line([x, PY + 1.5], [x, 33.6], THIN); tick(x, 32); }
+line([42, 0], [42, PY]); for (const y of [0, PY]) { line([PX + 1.5, y], [43.6, y], THIN); tick(42, y); }
+add(ring(70, 30, 3.6, 3.6, 0, 36)); fill([[70, 26.4], [71.7, 32.4], [70, 31.2], [68.3, 32.4]], '#000', 1); line([70, 25], [70, 35], THIN);
+for (let i = 0; i < 4; i++) { if (i % 2 == 0) fill(rect(6 + i * 6, 48, 12 + i * 6, 49.2), '#000', 1); add(rect(6 + i * 6, 48, 12 + i * 6, 49.2)); }
 
-// ---------- 13. the roof frame, lifted off the walls ----------
-{ const z = 14, s = {w: .7, a: .5};
-  add(rect(-T, -T, 80 + T, 50 + T, z), {w: 1, a: .75}); add(rect(0, 0, 80, 50, z), s);
-  for (let x = 10; x < 80; x += 10) line([x, 0, z], [x, 50, z], s);
-  line([0, 25, z], [80, 25, z], s);
-  for (const [x, y] of [[-T, -T], [80 + T, -T], [80 + T, 50 + T], [-T, 50 + T]]) line([x, y, WALL], [x, y, z], {w: .7, a: .55, dash: [5, 5]}); }
+// ---------- level 0. COMMUNITIES: the open ground floor, a door, a round table with seats ----------
+level(0); storey(false);
+wallSeg(0, -T, PX, 0); wallSeg(-T, -T, 0, 9); wallSeg(-T, 15, 0, PY); line([0, 9], [6, 9]); add(arc(0, 9, 6, 0, Math.PI / 2), THIN);
+fill(ring(15, 13, 3.2, 3.2, 2.5, 32), ACCENT.justice, .7); lathe(15, 13, [[3.2, 2.3], [3.2, 2.5]]); line([15, 13, 0], [15, 13, 2.3], THIN);
+for (let i = 0; i < 7; i++) { const a = i / 7 * Math.PI * 2 + .3, x = 15 + Math.cos(a) * 4.9, y = 13 + Math.sin(a) * 4.9; add(ring(x, y, .9, .9, 0, 16), THIN); add(ring(x, y, .9, .9, 1.6, 16)); }
+
+// ---------- level 1. DESIGN: a drafting table with a sheet and parallel bar, a stool, a plan chest ----------
+level(1); storey();
+fill(rect(8, 8, 22, 15, 3), ACCENT.design, .85);
+wallSeg(8, 8, 22, 15, 2.7, 3, false); legs(8, 8, 22, 15, 2.7);
+add(rect(10, 9, 19, 14, 3)); add(rect(11.2, 10, 17.8, 13, 3), THIN); line([14.5, 10, 3], [14.5, 13, 3], THIN); line([11.2, 11.6, 3], [14.5, 11.6, 3], THIN);
+line([8.6, 14.4, 3], [21.4, 14.4, 3]); line([8.6, 14.1, 3], [21.4, 14.1, 3], THIN);
+lathe(25, 18, [[1.05, 1.9], [1.05, 2.1]]); line([25, 18, 0], [25, 18, 1.9], THIN); add(ring(25, 18, 1.05, 1.05, 0, 20), THIN);
+wallSeg(3, 1, 17, 3.6, 0, 2.6, false); for (const z of [.65, 1.3, 1.95]) line([3, 3.6, z], [17, 3.6, z], THIN);
+
+// ---------- level 2. HISTORY, HERITAGE: a colonnade (cut columns, centre lines, beam) and an arch ----------
+level(2); storey();
+for (const x of [6, 12, 18, 24]) { fill(ring(x, 16, 1.05, 1.05, 0, 24), ACCENT.history, .9); lathe(x, 16, [[1.05, 0], [1.05, 9]]); line([x - 2.4, 16], [x + 2.4, 16], CL); line([x, 13.6], [x, 18.4], CL); }
+add(rect(4.6, 14.9, 25.4, 17.1, 9)); add(rect(4.6, 14.9, 25.4, 17.1, 10)); for (const [x, y] of [[4.6,14.9],[25.4,14.9],[25.4,17.1],[4.6,17.1]]) line([x, y, 9], [x, y, 10]);
+{ const gx = 14, gy = 6.5, half = 2.6, spring = 4, face = x => [[x, gy - half, 0], ...arc(0, 0, half, Math.PI, 0, 0, 20).map(q => [x, gy + q[0], spring + q[1]]), [x, gy + half, 0]];
+  add(rect(gx, gy - 4.5, gx + T, gy + 4.5, 0), HEAVY); add(rect(gx, gy - 4.5, gx + T, gy + 4.5, 8.4));
+  for (const [x, y] of [[gx, gy - 4.5], [gx + T, gy - 4.5], [gx + T, gy + 4.5], [gx, gy + 4.5]]) line([x, y, 0], [x, y, 8.4]);
+  add(face(gx)); add(face(gx + T), THIN);
+  line([gx, gy, 0], [gx, gy, 9.6], CL); line([gx, gy - half - 1, spring], [gx, gy + half + 1, spring], CL); line([gx, gy, spring], [gx, gy + half * .707, spring + half * .707], THIN); }
+
+// ---------- level 3. ECOLOGY, PLANNING: a block model of a neighbourhood with its shared green ----------
+level(3); storey();
+add(rect(9, 7, 25, 19, 0)); add(rect(9, 7, 25, 19, .5), HEAVY); for (const [x, y] of [[9,19],[25,19],[25,7]]) line([x, y, 0], [x, y, .5]);
+{ const hts = [3.4, 7.2, 2.4, 5, 1.8, 0, 8.6, 3, 5.6, 2.2, 3.8, 2.8]; let i = 0;
+  for (let gy = 0; gy < 3; gy++) for (let gx = 0; gx < 4; gx++) { const x = 10.2 + gx * 3.6, y = 8.2 + gy * 3.6, h = hts[i++];
+    if (!h) { fill(rect(x, y, x + 2.6, y + 2.6, .5), ACCENT.ecology, .9); add(rect(x, y, x + 2.6, y + 2.6, .5)); continue; }
+    add(rect(x, y, x + 2.6, y + 2.6, .5), THIN); add(rect(x, y, x + 2.6, y + 2.6, .5 + h)); for (const [a, b] of [[x,y],[x+2.6,y],[x+2.6,y+2.6],[x,y+2.6]]) line([a, b, .5], [a, b, .5 + h], THIN); } }
+
+// ---------- level 4. NOT READ: an empty storey, only its corners ----------
+level(4);
+{ const g = 4.5, z1 = FLOOR - SLAB;
+  for (const [x, dx] of [[0, 1], [PX, -1]]) for (const [y, dy] of [[0, 1], [PY, -1]]) for (const [z, dz] of [[0, 1], [z1, -1]]) {
+    const st = z ? KNOWN : HEAVY; line([x + dx * g, y, z], [x, y, z], st); line([x, y, z], [x, y + dy * g, z], st); line([x, y, z], [x, y, z + dz * g * .7], KNOWN); }
+  line([0, 0], [PX, PY], {w: .6, a: .3}); line([PX, 0], [0, PY], {w: .6, a: .3}); }
+
+// ---------- level 5. SPATIAL COMPUTING, IMMERSIVE MEDIA, AUDIO: a perspective set-up inside rings of sound ----------
+level(5); storey();
+for (let i = 0; i < 7; i++) add(ring(SP.x, SP.y, 1.5 + i * 1.6), {w: 1}, {col: ACCENT.spatial, live: t => ring(SP.x, SP.y, 1.5 + (i * 1.6 + t * .6) % 11.2), fade: t => 1 - ((i * 1.6 + t * .6) % 11.2) / 11.2 * Math.min(1, t / 5) * .85});
+add(ring(SP.x, SP.y, .7, .7, 0, 16)); line([SP.x - 1.3, SP.y], [SP.x + 1.3, SP.y]); line([SP.x, SP.y - 1.3], [SP.x, SP.y + 1.3]);
+line([SP.x, SP.y + 4], [SP.x, PP - 4], CL);
+for (const dx of [-7, 7]) line([SP.x, SP.y], [SP.x + dx * 1.4, SP.y - (SP.y - PP) * 1.4], THIN);
+add(closed([[SP.x - 8, PP, 0], [SP.x + 8, PP, 0], [SP.x + 8, PP, 8], [SP.x - 8, PP, 8]])); line([SP.x - 8, PP, 0], [SP.x + 8, PP, 0], HEAVY);
+line([SP.x - 8, PP, 4], [SP.x + 8, PP, 4], CL); line([SP.x, PP, 0], [SP.x, PP, 8], CL);
+for (const [x, z] of [[-8, 0], [8, 0], [8, 8], [-8, 8]]) line([SP.x + x, PP, z], [SP.x, PP, 4], {w: .6, a: .4});
+for (const dx of [-11, 11]) { const x = SP.x + dx, y = SP.y + 3; line([x, y, 0], [x, y, 4.4], THIN); wallSeg(x - .8, y - .8, x + .8, y + .8, 4.4, 6.2, false); add(ring(x, y, 1.1, 1.1, 0, 16), THIN); }
+
+// ---------- level 6. WRITING: a desk with a ruled sheet, a seat, a bookshelf ----------
+level(6); storey();
+wallSeg(8, 10, 19, 16.5, 2.6, 2.9, false); legs(8, 10, 19, 16.5, 2.6);
+fill(rect(10, 11.2, 16, 15.4, 2.9), ACCENT.writing, .9); add(rect(10, 11.2, 16, 15.4, 2.9));
+for (let i = 0; i < 5; i++) { const y = 11.8 + i * .75; line([10.6, y, 2.9], [15.4, y, 2.9], {w: .6}, {col: '#fff'}); line([10.6, y + .28, 2.9], [15.4 - (i % 3) * 1.1, y + .28, 2.9], {w: .6}, {col: '#fff'}); }
+add(rect(21, 12, 23.6, 14.6, 0), THIN); add(rect(21, 12, 23.6, 14.6, 1.7)); for (const [x, y] of [[21,12],[23.6,12],[23.6,14.6],[21,14.6]]) line([x, y, 0], [x, y, 1.7], THIN);
+wallSeg(2, .3, 20, 2.3, 0, 7.6, false); for (const z of [1.3, 2.6, 3.9, 5.2, 6.5]) line([2, 2.3, z], [20, 2.3, z], THIN); for (let i = 0; i < 16; i++) for (const z of [2.6, 3.9, 5.2]) line([2.6 + i * 1.1, 2.3, z], [2.6 + i * 1.1, 2.3, z + 1.1 - ((i + z * 10) % 3) * .2], THIN);
+
+// ---------- level 7. the roof: photography (a view marker with its cone of view), a mast, the lifted roof frame ----------
+level(7);
+add(rect(0, 0, PX, PY, -SLAB), THIN); add(rect(0, 0, PX, PY, 0), HEAVY); for (const [x, y] of [[0, PY], [PX, PY], [PX, 0]]) line([x, y, -SLAB], [x, y, 0]);
+add(rect(1, 1, PX - 1, PY - 1, 0), THIN);
+add(ring(10, 15, 1.8, 1.8, 0, 24)); fill([[11.2, 13.8], [8.6, 13.4], [10.4, 11.6]], '#000', 1); line([10, 15], [22, 2], THIN); line([10, 15], [2, 4], THIN);
+line([29.5, 3.5, 0], [29.5, 3.5, 22]); line([29.5, 3.5, 0], [29.5, 3.5, 30], CL); for (const z of [14, 18, 22]) line([28, 3.5, z], [31, 3.5, z], THIN);
+{ const z = 6, st = {w: .7, a: .55}; add(rect(-2, -2, PX + 2, PY + 2, z), {w: 1, a: .8}); for (let x = 4; x < PX; x += 6) line([x, -2, z], [x, PY + 2, z], st);
+  for (const [x, y] of [[-2, PY + 2], [PX + 2, PY + 2], [PX + 2, -2]]) line([x, y, 0], [x, y, z], {w: .7, a: .55, dash: [5, 5]}); }
+
+// ---------- level markers beside the tower ----------
+for (let n = 0; n <= 7; n++) levelMark(n);
+line([-9, PY + 9, 0], [-9, PY + 9, 7 * FLOOR], THIN);
 
 // ---------- timing: marks are drafted one after another ----------
 { let total = 0; for (const m of marks) total += m.cost; let t = 0; for (const m of marks) { m.t0 = t / total * DRAW_SECONDS; t += m.cost; m.t1 = t / total * DRAW_SECONDS; } }
@@ -195,7 +213,7 @@ function resize() {
   dpr = Math.min(window.devicePixelRatio || 1, 2); W = cv.clientWidth; H = cv.clientHeight;
   cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr);
   if (W / H > 1.15) { S = Math.max(W / 1600, H / 900); TX = (W - 1600 * S) / 2; TY = (H - 900 * S) / 2; }   // landscape: fill the window
-  else { S = W / 1180; TX = W / 2 - 900 * S; TY = H / 2 - 480 * S; }                                        // upright screens: fit the place across
+  else { S = Math.min(W / 760, H / 900); TX = W / 2 - 985 * S; TY = H / 2 - 450 * S; }                                        // upright screens: fit the place across
   cache = null;
 }
 function path(c, p, cum, len, f) {
@@ -212,7 +230,7 @@ function drawMark(c, m, f) {
   c.globalAlpha = m.a; c.strokeStyle = m.col; c.lineWidth = m.w * Math.max(1, .85 / S); c.setLineDash(m.dash || []);
   const tip = path(c, m.p, m.cum, m.len, f); c.stroke(); return tip;
 }
-function project(pts) { const p = pts.map(q => P(q[0], q[1], q[2] || 0)); return {p, cum: p.map((_, i) => i), len: p.length - 1}; }
+function project(pts, B) { const p = pts.map(q => P(q[0] + B[0], q[1] + B[1], (q[2] || 0) + B[2])); return {p, cum: p.map((_, i) => i), len: p.length - 1}; }
 function setView(c) { c.setTransform(dpr * S, 0, 0, dpr * S, dpr * TX, dpr * TY); c.lineCap = 'butt'; c.lineJoin = 'round'; }
 function cross(x, y, a) {                          // drafting cursor: hairlines across the whole window
   ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.globalAlpha = a; ctx.strokeStyle = '#000'; ctx.lineWidth = .6; ctx.setLineDash([]);
@@ -228,7 +246,7 @@ function render(t) {
       const c = cache.getContext('2d'); setView(c); for (const m of marks) if (!m.live) drawMark(c, m, 1);
     }
     ctx.globalAlpha = 1; ctx.drawImage(cache, 0, 0); setView(ctx);
-    for (const m of marks) if (m.live) drawMark(ctx, {...m, ...project(m.live(after)), a: m.fade ? m.fade(after) : m.a}, 1);   // the few things that stay alive: rings of sound, fish
+    for (const m of marks) if (m.live) drawMark(ctx, {...m, ...project(m.live(after), m.base), a: m.fade ? m.fade(after) : m.a}, 1);   // the few things that stay alive: rings of sound, fish
     if (pointer) cross(pointer[0], pointer[1], .16);
     return;
   }
