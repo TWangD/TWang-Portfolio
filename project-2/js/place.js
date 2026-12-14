@@ -1,7 +1,7 @@
 // Project 2: Portrait in the Cyber Space.
 // A person as a machine described them, drafted as a place. Everything is drawn on one canvas.
 //
-// The place is laid out on a ground plan (x to the right, y toward the viewer, z up) and shown
+// The place is one room laid out on a ground plan (x to the right, y toward the viewer, z up) and shown
 // in an isometric view. Each line is added to a list in the order the machine "drafts" it:
 // lines = what it says it knows or guesses, nothing = what it did not read.
 //
@@ -23,7 +23,7 @@ const GUESS = KNOWN;                              // topics only explored: drawn
 const AXIS  = {w: .6, a: .2, dash: [20, 5, 2, 5]};// construction lines
 
 // ---------- view ----------
-const K = 8.4, OX = 1004, OY = 325;                  // design space is 1600 x 900
+const K = 9.5, OX = 777, OY = 171;                  // design space is 1600 x 900
 const P = (x, y, z = 0) => [OX + (x - y) * .866 * K, OY + (x + y) * .5 * K - z * K];
 
 // ---------- the list of marks ----------
@@ -66,7 +66,7 @@ function tree(x, y, r, tint) {
   add(canopy); add(ring(x, y, r * .55, r * .55, 0, 36, .1, y), THIN); add(ring(x, y, .35, .35, 0, 10));
   for (let i = 0; i < 9; i++) { const a = i / 9 * Math.PI * 2 + x; line([x + Math.cos(a) * r * .6, y + Math.sin(a) * r * .6], [x + Math.cos(a) * r * .92, y + Math.sin(a) * r * .92], THIN); }
 }
-const POND = {x: -27, y: 31, rx: 8, ry: 5.2};
+const POND = {x: 43, y: 41, rx: 8, ry: 5.2}, RING = {x: 66, y: 27}, GATE = {x: 31.5, y: 17};
 function fishPts(i, time) {                        // a small fish circling the pond
   const a = i * 2.3 + time * (.10 + i * .025), rx = POND.rx * (.42 + i * .13), ry = POND.ry * (.42 + i * .13);
   const cx = POND.x + Math.cos(a) * rx, cy = POND.y + Math.sin(a) * ry;
@@ -76,22 +76,17 @@ function fishPts(i, time) {                        // a small fish circling the 
 }
 
 // ---------- 1. construction lines ----------
-for (const y of [0, 24, 40]) line([-58, y], [84, y], AXIS);
-for (const x of [0, 34, 60]) line([x, -22], [x, 66], AXIS);
+for (const y of [0, 25, 50]) line([-30, y], [112, y], AXIS);
+for (const x of [0, 40, 80]) line([x, -24], [x, 78], AXIS);
 
-// ---------- 2. the house: walls ----------
-wall(0, 0, 60, 0);                                 // north
-wall(60, 0, 60, 40);                               // east
-wall(60, 40, 34, 40);                              // south, sound room
-wall(0, 40, 16, 40, [[5.5, 10.5]]);                // south, writing room, with the front door
-wall(0, 0, 0, 40, [[9.5, 14.5]]);                  // west, with the garden door
-wall(34, 0, 34, 24, [[5, 9]]);                     // studio | gallery and sound room
-wall(34, 14, 60, 14, [[9, 14]]);                   // gallery | sound room
-wall(0, 24, 16, 24, [[6, 10]]);                    // studio | writing room
-add([[10.5, 40], [10.5, 45], ...ring(5.5, 40, 5, 5, 0, 12).slice(3, 7).reverse()], THIN);   // front door swing
-add([[0, 9.5], [-5, 9.5], ...ring(0, 14.5, 5, 5, 0, 12).slice(6, 10).reverse()].slice(0, 5), THIN);
+// ---------- 2. one room that holds everything ----------
+wall(0, 0, 80, 0);                                 // north
+wall(80, 0, 80, 50);                               // east
+wall(80, 50, 0, 50, [[66, 72]]);                   // south, with the door
+wall(0, 50, 0, 0);                                 // west
+for (let c = 0; c < 5; c++) { const o = []; for (let x = 0; x <= 80; x += 1.5) o.push([x, 4 + c * 10.4 + 3 * Math.sin(x * .11 + c * 1.1)]); add(o, {w: .6, a: .26}); }   // the ground runs through the floor
 
-// ---------- 3. studio (design) ----------
+// ---------- 3. design: the work table ----------
 fill(rect(10, 8, 25, 15, 2.4), ACCENT.design, .82);
 box(10, 8, 25, 15, 2.1, 2.4);
 for (const [x, y] of [[10.6,8.6],[24.4,8.6],[24.4,14.4],[10.6,14.4]]) line([x, y, 0], [x, y, 2.1], THIN);
@@ -99,55 +94,45 @@ for (let i = 0; i < 4; i++) add(rect(12 + i * 2.2, 9.2, 13.6 + i * 2.2, 10.8, 2.
 add(ring(21.5, 12.6, 1, 1, 2.4, 20)); add(ring(21.5, 12.6, .55, .55, 4.4, 16)); line([20.5, 12.6, 2.4], [20.95, 12.6, 4.4], THIN); line([22.5, 12.6, 2.4], [22.05, 12.6, 4.4], THIN);  // an object being made
 for (const [x, y] of [[13, 17], [19, 17], [16, 5]]) box(x, y, x + 2.2, y + 2.2, 0, 1.4, THIN, KNOWN);   // stools
 box(3, 1, 17, 3.4, 0, 2.6); for (let i = 1; i < 5; i++) line([3 + i * 2.8, 3.4, 0], [3 + i * 2.8, 3.4, 2.6], THIN);                // plan chest
-add(rect(26, 17, 32, 22), THIN); line([26, 17], [32, 22], THIN); line([32, 17], [26, 22], THIN);                               // drawing board on the floor
 
-// ---------- 4. gallery (history, heritage) ----------
-fill([[44,0,1.2],[49,0,1.2],[49,0,3.6],[44,0,3.6]], ACCENT.history, .85);
-for (const [a, b, z0, z1] of [[37.5, 42, 1.4, 3.4], [44, 49, 1.2, 3.6], [51, 57, 1.7, 3.2]]) add(closed([[a,0,z0],[b,0,z0],[b,0,z1],[a,0,z1]]));
-box(45, 6, 48, 9, 0, 2.2); add(ring(46.5, 7.5, .9, .9, 2.2, 18)); add(ring(46.5, 7.5, .5, .5, 3.5, 14)); line([45.6, 7.5, 2.2], [46, 7.5, 3.5], THIN); line([47.4, 7.5, 2.2], [47, 7.5, 3.5], THIN);
-for (const z of [1, 2, 3]) line([60, 2, z], [60, 12, z], THIN);                                                               // shelves
+// ---------- 4. history, heritage: frames on the wall ----------
+fill([[50,0,1.2],[55,0,1.2],[55,0,3.6],[50,0,3.6]], ACCENT.history, .85);
+for (const [a, b, z0, z1] of [[43.5, 48, 1.4, 3.4], [50, 55, 1.2, 3.6], [57, 63, 1.7, 3.2]]) add(closed([[a,0,z0],[b,0,z0],[b,0,z1],[a,0,z1]]));
+box(51, 6, 54, 9, 0, 2.2); add(ring(52.5, 7.5, .9, .9, 2.2, 18)); add(ring(52.5, 7.5, .5, .5, 3.5, 14)); line([51.6, 7.5, 2.2], [52, 7.5, 3.5], THIN); line([53.4, 7.5, 2.2], [53, 7.5, 3.5], THIN);
+for (const z of [1, 2, 3]) line([80, 2, z], [80, 12, z], THIN);                                                               // shelves
 
-// ---------- 5. sound room (spatial computing, audio) ----------
-for (let i = 0; i < 7; i++) add(ring(47, 27, 2 + i * 1.5), {w: 1}, {col: ACCENT.spatial, live: 'ring' + i});
-line([46, 27], [48, 27]); line([47, 26], [47, 28]);
-for (const [x, y] of [[37, 17], [57, 17], [57, 37], [37, 37]]) { box(x - .8, y - .8, x + .8, y + .8, 0, 2.6, THIN, KNOWN); line([x, y, 2.6], [47, 27, 1.6], THIN); }
+// ---------- 5. spatial computing, audio: the sound rings ----------
+for (let i = 0; i < 7; i++) add(ring(RING.x, RING.y, 2 + i * 1.5), {w: 1}, {col: ACCENT.spatial, live: 'ring' + i});
+line([RING.x - 1, RING.y], [RING.x + 1, RING.y]); line([RING.x, RING.y - 1], [RING.x, RING.y + 1]);
+for (const [dx, dy] of [[-10, -10], [10, -10], [10, 10], [-10, 10]]) { const x = RING.x + dx, y = RING.y + dy; box(x - .8, y - .8, x + .8, y + .8, 0, 2.6, THIN, KNOWN); line([x, y, 2.6], [RING.x, RING.y, 1.6], THIN); }
 
-// ---------- 6. writing room ----------
+// ---------- 6. writing: the desk ----------
 box(2.5, 30, 11, 34.5, 2.1, 2.4); for (const [x, y] of [[3,30.5],[10.5,30.5],[10.5,34],[3,34]]) line([x, y, 0], [x, y, 2.1], THIN);
 fill(rect(4, 30.8, 7.4, 33.8, 2.4), ACCENT.writing, .85);
 add(rect(4, 30.8, 7.4, 33.8, 2.4)); for (let i = 0; i < 5; i++) line([4.5, 31.3 + i * .5, 2.4], [6.9 - (i % 2) * .8, 31.3 + i * .5, 2.4], {w: .7}, {col: '#fff'});
 for (const [x, y, t] of [[12, 27, .3], [13.5, 36, -.4], [8.5, 37.2, .15]]) add(closed([[x,y],[x+2.2*Math.cos(t),y+2.2*Math.sin(t)],[x+2.2*Math.cos(t)-3*Math.sin(t),y+2.2*Math.sin(t)+3*Math.cos(t)],[x-3*Math.sin(t),y+3*Math.cos(t)]]), THIN);  // loose pages
 for (const z of [1, 2, 3]) line([0, 26, z], [0, 38, z], THIN);
 
-// ---------- 7. the room that was not read: only its corners ----------
-for (const [x, y, dx, dy] of [[16,24,1,1],[34,24,-1,1],[34,40,-1,-1],[16,40,1,-1]]) { line([x + dx * 2.4, y], [x, y], HEAVY); line([x, y], [x, y + dy * 2.4], HEAVY); }
+// ---------- 7. the part that was not read: only its corners ----------
+for (const [x, y, dx, dy] of [[16,25,1,1],[33,25,-1,1],[33,40,-1,-1],[16,40,1,-1]]) { line([x + dx * 2.4, y], [x, y], HEAVY); line([x, y], [x, y + dy * 2.4], HEAVY); }
 
-// ---------- 8. garden (ecology) ----------
-add(rect(-44, -3, -2.5, 43), THIN);
-for (let c = 0; c < 5; c++) { const o = []; for (let x = -44; x <= -2.5; x += 1.5) o.push([x, 3 + c * 8.4 + 3.2 * Math.sin(x * .13 + c * 1.1)]); add(o, {w: .6, a: .32}); }
-tree(-10, 6, 5, true); tree(-22, 3.5, 3.6, false); tree(-36, 12, 5.6, true); tree(-12, 24, 3.2, false); tree(-39, 37, 4, true);
+// ---------- 8. ecology: trees growing in the room ----------
+tree(31, 5.5, 4, true); tree(72, 7, 3.4, false); tree(8, 44, 3.6, true); tree(36, 30, 2.6, false);
 
-// ---------- 9. the street (communities) ----------
-line([-58, 45], [84, 45], THIN); line([-58, 50], [84, 50], THIN); line([-58, 47.5], [84, 47.5], AXIS);
-add([[6.5, 40], [6.5, 45]], THIN); add([[9.5, 40], [9.5, 45]], THIN);
-let hx = -50; const widths = [9, 7, 11, 8, 0, 10, 7, 9, 12, 8, 9];
-for (const wd of widths) {
-  if (!wd) { fill(rect(hx, 52, hx + 13, 61), ACCENT.justice, .55); add(rect(hx, 52, hx + 13, 61)); tree(hx + 6.5, 56.5, 3, false); hx += 15; continue; }
-  box(hx, 52, hx + wd, 60, 0, 2.6, KNOWN, THIN); line([hx, 56, 4.4], [hx + wd, 56, 4.4], THIN);
-  for (const x of [hx, hx + wd]) { line([x, 52, 2.6], [x, 56, 4.4], THIN); line([x, 60, 2.6], [x, 56, 4.4], THIN); }
-  hx += wd + 2;
-}
-for (const [x, y] of [[-20, 46.6], [-18.6, 47.2], [3, 48.6], [22, 46.4], [23.2, 47.1], [24.4, 46.3], [44, 48.8], [45.3, 48.2]]) add(ring(x, y, .45, .45, 0, 10));   // people
+// ---------- 9. communities: a shared green and the people around it ----------
+fill(rect(60, 41.5, 72, 48), ACCENT.justice, .55); add(rect(60, 41.5, 72, 48)); tree(66, 44.7, 2.5, false);
+for (const [x, y] of [[57.6, 43], [58.4, 44.6], [57.4, 46.2], [74, 42.6], [74.9, 44], [63, 40], [64.6, 39.8], [73.6, 47]]) add(ring(x, y, .5, .5, 0, 10));
 
-// ---------- 10. topics only explored ----------
-for (const [x0, y0] of [[-33, 17.5], [-21, 12]]) { add(rect(x0, y0, x0 + 9, y0 + 5), GUESS); for (let i = 1; i < 4; i++) line([x0, y0 + i * 1.25], [x0 + 9, y0 + i * 1.25], THIN); }   // garden beds
+// ---------- 10. topics only explored, in the same room ----------
+for (const [x0, y0] of [[40, 15.5], [40, 22.5]]) { add(rect(x0, y0, x0 + 9, y0 + 5), GUESS); for (let i = 1; i < 4; i++) line([x0, y0 + i * 1.25], [x0 + 9, y0 + i * 1.25], THIN); }   // garden beds
 add(ring(POND.x, POND.y, POND.rx, POND.ry, 0, 60, .05, 1), GUESS); add(ring(POND.x, POND.y, POND.rx * .62, POND.ry * .62, 0, 40, .08, 2), THIN);
 for (let i = 0; i < 3; i++) add(fishPts(i, 0), {w: 1, a: .9}, {live: 'fish' + i});
-{ const o = []; for (let i = 0; i <= 16; i++) { const u = i / 16; o.push([-17 + (POND.x + 3 + 17) * u, 33.5, 5.5 * Math.sin(Math.PI * (1 - u) * .5) * (1 - u * .15) * (u < 1 ? 1 : 0)]); } add([[-17, 33.5, 0], ...o], GUESS); }   // a rod and its line
-{ const o = []; for (let i = 0; i <= 28; i++) { const a = i / 28 * Math.PI * 2 - Math.PI / 2; o.push([-19.5, 20 + Math.cos(a) * 3.6, 3.9 + Math.sin(a) * 3.6]); } add(o, GUESS); add([[-19.5, 13, 0], [-19.5, 13, 5.2], [-19.5, 27, 5.2], [-19.5, 27, 0]], GUESS); }   // a round gate
-for (let i = 0; i < 7; i++) { const u = i / 6; add(ring(-3 - u * 14, 12.5 + Math.sin(u * 2.6) * 7.5, .8, .6, 0, 12), GUESS); }   // stepping stones from the garden door
-box(-8.6, 34.4, -7.4, 35.6, 2.6, 3.4, GUESS); for (const [x, y] of [[-9.2, 36.2], [-6.8, 36], [-8, 33.6]]) line([-8, 35, 2.6], [x, y, 0], THIN);   // a camera on a tripod
-line([-8, 35, 3], [-24, 24, 0], THIN); line([-8, 35, 3], [-30, 38, 0], THIN);
+{ const x0 = POND.x + 10, y0 = POND.y + 2.5, o = []; for (let i = 0; i <= 16; i++) { const u = i / 16; o.push([x0 + (POND.x + 3 - x0) * u, y0, 5.5 * Math.sin(Math.PI * (1 - u) * .5) * (1 - u * .15)]); } add([[x0, y0, 0], ...o], GUESS); }   // a rod and its line
+{ const o = []; for (let i = 0; i <= 28; i++) { const a = i / 28 * Math.PI * 2 - Math.PI / 2; o.push([GATE.x, GATE.y + Math.cos(a) * 3.6, 3.9 + Math.sin(a) * 3.6]); } add(o, GUESS); add([[GATE.x, GATE.y - 7, 0], [GATE.x, GATE.y - 7, 5.2], [GATE.x, GATE.y + 7, 5.2], [GATE.x, GATE.y + 7, 0]], GUESS); }   // a round gate
+for (let i = 0; i < 6; i++) { const u = i / 5; add(ring(27.5 - u * 6 + Math.sin(u * 3) * 2, 17 + u * 4 , .8, .6, 0, 12), GUESS); }   // stepping stones through the gate
+for (let i = 0; i < 4; i++) { const u = i / 3; add(ring(34.5 + u * 3, 16.5 - u * 4, .8, .6, 0, 12), GUESS); }
+box(55.4, 45.4, 56.6, 46.6, 2.6, 3.4, GUESS); for (const [x, y] of [[54.8, 47.2], [57.2, 47], [56, 44.6]]) line([56, 46, 2.6], [x, y, 0], THIN);   // a camera on a tripod
+line([56, 46, 3], [46, 36.5, 0], THIN); line([56, 46, 3], [39, 45, 0], THIN);
 
 // ---------- timing: marks are drafted one after another ----------
 { let total = 0; for (const m of marks) total += m.cost; let t = 0; for (const m of marks) { m.t0 = t / total * DRAW_SECONDS; t += m.cost; m.t1 = t / total * DRAW_SECONDS; } }
@@ -159,7 +144,7 @@ function resize() {
   dpr = Math.min(window.devicePixelRatio || 1, 2); W = cv.clientWidth; H = cv.clientHeight;
   cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr);
   if (W / H > 1.15) { S = Math.max(W / 1600, H / 900); TX = (W - 1600 * S) / 2; TY = (H - 900 * S) / 2; }   // landscape: fill the window
-  else { S = W / 1180; TX = W / 2 - 840 * S; TY = H / 2 - 470 * S; }                                        // upright screens: fit the place across
+  else { S = W / 1180; TX = W / 2 - 900 * S; TY = H / 2 - 480 * S; }                                        // upright screens: fit the place across
   cache = null;
 }
 function path(c, p, cum, len, f) {
@@ -196,7 +181,7 @@ function render(t) {
       if (!m.live) continue;
       if (m.live[0] === 'r') {
         const i = +m.live.slice(4), span = 10.5, r = 2 + (i * 1.5 + after * .45) % span, fade = 1 - (r - 2) / span * Math.min(1, after / 5) * .85;
-        drawMark(ctx, {...m, ...project(ring(47, 27, r)), a: fade}, 1);
+        drawMark(ctx, {...m, ...project(ring(RING.x, RING.y, r)), a: fade}, 1);
       } else drawMark(ctx, {...m, ...project(fishPts(+m.live.slice(4), after))}, 1);
     }
     if (pointer) cross(pointer[0], pointer[1], .16);
