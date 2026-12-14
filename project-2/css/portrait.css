@@ -1,0 +1,34 @@
+/* Project 2: Portrait in the Cyber Space. All page styles.
+   Same language as Projects 1 and 3: brushed aluminum, pure black, hairlines, condensed uppercase type. */
+:root{
+ --head:"Big Shoulders Display","Arial Narrow",sans-serif;
+ --body:"Inter Tight","Helvetica Neue",Arial,sans-serif;
+ --aluminum:repeating-linear-gradient(90deg,rgba(255,255,255,.55) 0 1px,transparent 1px 3px,rgba(0,0,0,.022) 3px 4px,transparent 4px 7px),linear-gradient(115deg,#fff,#e9ebed 30%,#fff 50%,#e2e4e6 72%,#fafbfb) #eceef0;
+}
+*{box-sizing:border-box}
+html,body{margin:0;width:100%;background:#eceef0}
+html{overflow-x:hidden}
+#stage{position:relative;width:100%;min-height:100dvh;overflow:hidden;color:#000;font:400 16px/1.4 var(--body);background:var(--aluminum)}
+#place{position:absolute;inset:0;width:100%;height:100%;display:block}
+
+/* Back link and title word, placed as on the other posters */
+.back{position:absolute;z-index:2;left:3.33vw;top:max(20px,3.3vh);font:600 11px/1 var(--body);letter-spacing:.12em;text-transform:uppercase;color:#000;text-decoration:none}
+.back:hover,.back:focus-visible{text-decoration:underline;outline:0}
+.word{position:absolute;z-index:1;left:3.33vw;top:max(52px,8.5vh);margin:0;padding:0 .22em .1em 0;border-bottom:2px solid #000;font:600 clamp(48px,8.75vw,168px)/.8 var(--head);text-transform:uppercase;pointer-events:none}
+
+/* Line-type key: the only other words on the page */
+.key{position:absolute;z-index:1;left:3.33vw;bottom:max(24px,3.7vh);margin:0;padding:0;list-style:none;display:grid;gap:10px;font:600 11px/1 var(--body);letter-spacing:.12em;text-transform:uppercase;pointer-events:none}
+.key li{display:flex;align-items:center;gap:14px}
+.key svg{width:64px;height:8px;overflow:visible}
+
+@media(max-width:700px){
+ .word{top:56px}
+ .key{bottom:20px}
+}
+
+/* The machine's description, under the title on the left. It scrolls inside its own box when the text is longer than the space. */
+.read{position:absolute;z-index:2;left:3.33vw;top:14.6vw;width:27vw;max-height:19.2vw;overflow-y:auto;-webkit-mask-image:linear-gradient(#000 82%,transparent);mask-image:linear-gradient(#000 82%,transparent);padding-bottom:2.4vw;box-sizing:border-box;padding-right:1vw;font:400 clamp(11px,.875vw,17px)/1.42 var(--body);color:#000;scrollbar-width:thin;scrollbar-color:#000 transparent;outline:0}
+.read p{margin:0 0 .8em}
+.read h2{margin:1.3em 0 .5em;font:600 clamp(9px,.69vw,13px)/1 var(--body);letter-spacing:.12em;text-transform:uppercase}
+.read::-webkit-scrollbar{width:3px}.read::-webkit-scrollbar-thumb{background:#000}
+@media (max-width:700px){.read{width:60vw;max-height:30vw}}
