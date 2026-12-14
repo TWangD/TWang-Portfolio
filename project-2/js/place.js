@@ -239,12 +239,14 @@ level(4); roundFloor(15.5, 7);
   for (const [x, y, h] of [[7, 16, 3.4], [8, 15.4, 2.4], [23, 12, 2.8]]) { const weed = t => { const o = []; for (let i = 0; i <= 10; i++) o.push([x + Math.sin(i * .7 + t * .9 + x) * .35 * i / 5, y, i / 10 * h]); return o; }; add(weed(0), THIN, {live: weed}); } }
 callout([9, 12, 5], 'MARINE BIOLOGY', '', 'L', -30);
 
-// ---------- level 5. NOT READ: an empty storey, only its corners ----------
+// ---------- level 5. NOT READ: an empty storey. The tower carries on through it in hidden (dashed) line ----------
 level(5);
-{ const g = 4.5, z1 = FLOOR - SLAB;
-  for (const [x, dx] of [[0, 1], [PX, -1]]) for (const [y, dy] of [[0, 1], [PY, -1]]) for (const [z, dz] of [[0, 1], [z1, -1]]) {
-    const st = z ? KNOWN : HEAVY; line([x + dx * g, y, z], [x, y, z], st); line([x, y, z], [x, y + dy * g, z], st); line([x, y, z], [x, y, z + dz * g * .7], KNOWN); }
-  line([0, 0], [PX, PY], {w: .6, a: .3}); line([PX, 0], [0, PY], {w: .6, a: .3}); }
+{ const st = {w: 1, a: .7, dash: [7, 6]}, thin = {w: .7, a: .5, dash: [4, 6]}, top = FLOOR - SLAB;
+  add(rect(0, 0, PX, PY, 0), st); add(rect(0, 0, PX, PY, top), thin);                                     // the floor and the ceiling, in hidden line
+  for (const [x, y] of [[1, PY - 1], [PX - 1, PY - 1], [PX - 1, 1], [1, 1]]) line([x, y, 0], [x, y, top], st);   // the structure passes through
+  add(rect(24, 3, 28, 7, 0), thin); for (const [x, y] of [[24, 7], [28, 7], [28, 3]]) line([x, y, 0], [x, y, top], thin);
+  for (const k of [0, 2.6]) line([PX + 1 + k, 22, 0], [PX + 1 + k, 2, FLOOR], thin);                         // where the stair would run
+  line([CX, CY, 0], [CX, CY, top], CL); }
 
 // ---------- level 6. SPATIAL COMPUTING, IMMERSIVE MEDIA, AUDIO: a perspective set-up inside rings of sound ----------
 level(6); plate([[7, 0], [27, 0], [PX, 7], [PX, 17], [27, PY], [7, PY], [0, 17], [0, 7]]); archWallX(7, 27, 0, 3); archWallY(7, 17, 0, 2);   // an octagon
