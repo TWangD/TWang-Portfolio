@@ -29,8 +29,10 @@ const P = (x, y, z = 0) => [OX + (x * AX[0] + y * AY[0]) * K, OY + (x * AX[1] + 
 // ---------- the list of marks ----------
 const marks = [];
 let GROUP = -1;                                    // marks are drafted group by group, highest first: the tower is read from the roof down
+let ZOOM = null;                                    // [x, y, k]: draws the next marks k times larger around that point (used for the pond and the garden)
 let BASE = [0, 0, 0];                               // where the next marks are placed: [x, y, height]. Each floor sets it.
 function add(pts, style = KNOWN, extra = {}) {
+  if (ZOOM && !extra.screen) { const [zx, zy, k] = ZOOM, z = q => [zx + (q[0] - zx) * k, zy + (q[1] - zy) * k, (q[2] || 0) * k]; pts = pts.map(z); if (extra.live) { const f = extra.live; extra = {...extra, live: t => f(t).map(z)}; } }
   const B = BASE, p = extra.screen ? pts : pts.map(q => P(q[0] + B[0], q[1] + B[1], (q[2] || 0) + B[2]));
   let len = 0; const cum = [0];
   for (let i = 1; i < p.length; i++) { len += Math.hypot(p[i][0] - p[i-1][0], p[i][1] - p[i-1][1]); cum.push(len); }
@@ -163,6 +165,7 @@ function roundFloor(r, drum = 6, balcony = true) {   // a round floor: glazed dr
   const R2 = r + 2.4; add(arc(CX, CY, R2, -40 * DEG, 130 * DEG, 0, 30)); add(arc(CX, CY, R2, -40 * DEG, 130 * DEG, 1.4, 30)); add(arc(CX, CY, R2, -40 * DEG, 130 * DEG, -SLAB, 30), THIN);
   for (let a = -40; a <= 130; a += 5) line([CX + Math.cos(a * DEG) * R2, CY + Math.sin(a * DEG) * R2, 0], [CX + Math.cos(a * DEG) * R2, CY + Math.sin(a * DEG) * R2, 1.4], THIN);
   for (const a of [-40, 130]) line([CX + Math.cos(a * DEG) * r, CY + Math.sin(a * DEG) * r, 0], [CX + Math.cos(a * DEG) * R2, CY + Math.sin(a * DEG) * R2, 0]);
+  for (let a = -30; a <= 122; a += 4) { const l = 1.5 + 5.5 * Math.abs(Math.sin(a * .37 + r)) ** 2, x = CX + Math.cos(a * DEG) * R2, y = CY + Math.sin(a * DEG) * R2, o = []; for (let i = 0; i <= 8; i++) o.push([x + Math.sin(i * 1.1 + a) * .18, y, 1.4 - (l + 1.4) * i / 8]); add(o, {w: .6, a: .7}); }   // plants trailing over the balcony
 }
 function flight(p0, p1, wide, steps) {               // a stair flight from p0 to p1 [x, y, z]; wide = [dx, dy] across the treads
   const at = (u, k) => [p0[0] + (p1[0] - p0[0]) * u + wide[0] * k, p0[1] + (p1[1] - p0[1]) * u + wide[1] * k, p0[2] + (p1[2] - p0[2]) * u];
@@ -186,6 +189,7 @@ GROUP = -1;
 // ---------- 0. the site: grid, contours and spot levels, trees, water, planter ----------
 for (let c = 0; c < 7; c++) { const o = []; for (let x = -110; x <= 120; x += 2) o.push([x + c * 6, x * -.55 + c * 15 - 20 + 5 * Math.sin(x * .07 + c * 1.3)]); add(o, {w: .6, a: .3}); }
 tree(-16, 26, 5, 15); tree(50, 22, 4.2, 12); tree(66, 4, 3.4, 9);
+ZOOM = [36, 52, 1.9];
 // angling: water with an uneven bank, ripples, stones, reeds, fish, and a jetty with a rod left on it
 { const bank = k => { const o = []; for (let i = 0; i <= 72; i++) { const a = i / 72 * Math.PI * 2, w = 1 + .09 * Math.sin(a * 3 + 1) + .05 * Math.sin(a * 7 + 2); o.push([POND.x + Math.cos(a) * POND.rx * w * k, POND.y + Math.sin(a) * POND.ry * w * k, 0]); } return o; };
   add(bank(1)); add(bank(1.09), THIN); add(bank(.9), {w: .6, a: .4});
@@ -195,13 +199,21 @@ tree(-16, 26, 5, 15); tree(50, 22, 4.2, 12); tree(66, 4, 3.4, 9);
   for (let i = 0; i < 3; i++) add(fishPts(i, 0), THIN, {live: t => fishPts(i, t)});
   add(rect(35, 54, 37.2, 60, .6)); for (let y = 54.6; y < 60; y += .6) line([35, y, .6], [37.2, y, .6], THIN); for (const [x, y] of [[35, 54], [37.2, 54], [35, 57], [37.2, 57], [35, 60], [37.2, 60]]) line([x, y, 0], [x, y, .6]);
   add([[36.6, 55.8, .7], [35.4, 54.2, 3], [34.2, 52.7, 4.6], [33.2, 51.5, 5.2]]); line([33.2, 51.5, 5.2], [33, 51, 0], THIN); add(ring(33, 51, .22, .22, .15, 8)); }
+ZOOM = [47.5, 34, 1.7];
 // horticulture: a raised bed with plants, and canes tied for climbers
 wallSeg(42, 32, 53, 36.5, 0, 1.3, false); add(rect(42.4, 32.4, 52.6, 36.1, 1.1), THIN);
 for (let i = 0; i < 5; i++) for (const y of [33.4, 35.2]) plant(43.4 + i * 1.6 + (y > 34 ? .5 : 0), y, 1.1, 1.7 + ((i * 3 + (y > 34 ? 1 : 0)) % 4) * .35, i * 2.1 + y);
 { const top = [51.6, 34.3, 5.6]; for (const [x, y] of [[50.8, 33.2], [52.3, 34.2], [51, 35.6]]) line([x, y, 1.1], top); const o = []; for (let i = 0; i <= 40; i++) { const u = i / 40, a = u * 5 * Math.PI; o.push([51.6 + Math.cos(a) * .9 * (1 - u), 34.3 + Math.sin(a) * .9 * (1 - u), 1.1 + u * 4.3]); } add(o, THIN); }
-note([POND.x - 5, POND.y], 'ANGLING', -110, 30); note([47.5, 34.2, 1.3], 'HORTICULTURE', 90, 30);
-marks.push({head: 'THE PLACE-CENTERED MAKER', body: 'Someone who notices how spaces, objects, and systems shape people’s feelings and daily lives, then tries to make them more meaningful, useful, and connected to their surroundings.', x: COL.R, y: levelY(0) + 330, cost: 120, group: -1});
-add(ring(62, 46, 3.6, 3.6, 0, 36)); fill([[62, 42.4], [63.7, 48.4], [62, 47.2], [60.3, 48.4]], '#000', 1); line([62, 41], [62, 51], THIN);
+ZOOM = null;
+note([POND.x - 9, POND.y + 3], 'ANGLING', -170, 30); note([52, 36, 1.3], 'HORTICULTURE', 110, 30);
+tree(70, 30, 4, 12); tree(58, 63, 4.4, 13); tree(10, 62, 3.4, 10); tree(-22, 8, 3.6, 11);
+// the fiction: water leaves the tank on the marine floor by a channel and falls past the tower into the pond
+{ const z0 = 4 * FLOOR, S = [15.5, 29.4], E = [27, 49], at = (t, k) => [S[0] + (E[0] - S[0]) * t + k, S[1] + (E[1] - S[1]) * t, z0 * (1 - t * t)];
+  for (const x of [14.5, 16.5]) add([[x, 19, z0 + .4], [x, 29.4, z0 + .4]]); line([14.5, 29.4, z0 + .4], [16.5, 29.4, z0 + .4]);
+  const side = k => { const o = []; for (let i = 0; i <= 30; i++) o.push(at(i / 30, k)); return o; };
+  fill(side(-1).concat(side(1).reverse()), PAPER, .6);
+  for (const k of [-1, -.5, 0, .5, 1]) { const f = t => { const o = []; for (let i = 0; i <= 40; i++) { const u = i / 40; o.push(at(u, k + Math.sin(u * 30 - t * 6 + k * 4) * .12 * u)); } return o; }; add(f(0), Math.abs(k) == 1 ? KNOWN : THIN, {live: f}); }
+  for (const r of [1.2, 2.2, 3.4, 4.8]) add(ring(E[0], E[1], r, r * .9, 0, 30), {w: .7, a: .8 - r * .13}, {live: t => ring(E[0], E[1], r + Math.sin(t * 2 + r) * .25, (r + Math.sin(t * 2 + r) * .25) * .9, 0, 30)}); }
 
 // ---------- level 0. COMMUNITIES: the open ground floor, a door, a round table with seats ----------
 level(0);
@@ -309,10 +321,13 @@ for (const [n, a, r] of [[8, .55, 10.2], [9, .32, 9.2], [10, .16, 8.2]]) {
 }
 level(8); line([CX, CY, -FLOOR], [CX, CY, FLOOR * 3.2], CL);
 
-// ---------- the fiction: pieces of ground adrift around the tower, one with a tree, one with a hut, one with a stair to nowhere ----------
-GROUP = 8; island(-5, 22, 140, 2.6, 1, () => tree(0, 0, 1.9, 6.5));
-GROUP = 8; island(36, 2, 142, 2.8, 4, () => { box(-1.1, -.9, 1.1, .9, 0, 1.7); for (const x of [-1.1, 1.1]) add([[x, -.9, 1.7], [x, 0, 2.7], [x, .9, 1.7]]); line([-1.1, 0, 2.7], [1.1, 0, 2.7]); add([[.3, .9, 0], [.3, .9, 1.1], [.9, .9, 1.1], [.9, .9, 0]], THIN); });
-GROUP = 5; island(-8, 22, 86.5, 3.2, 2.5, () => { tree(-.6, -.4, 2.2, 7); flight([1.2, 1.6, 0], [1.2, 6.4, -5], [1.3, 0], 8); });
+// ---------- the fiction, in the tower itself: trees rooted on its floors, and stairs that leave it and stop in the air ----------
+level(7); tree(22, 8, 2.8, 9);
+level(3); tree(31, 19.5, 2.2, 7);
+level(0); tree(-2, 26, 2.6, 9);
+level(5); flight([CX - 13.8, 11, 0], [CX - 26, 11, 8], [0, 2.2], 14);
+level(6); flight([CX + 12.6, 13, 0], [CX + 23, 13, 7], [0, 2.2], 12);
+level(2); flight([8, PY, 0], [8, PY + 13, 9], [2.6, 0], 14);
 
 // ---------- timing: marks are drafted one after another ----------
 marks.forEach((m, i) => { m.i = i; }); marks.sort((a, b) => (b.group - a.group) || (a.i - b.i));
