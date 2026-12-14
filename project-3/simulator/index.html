@@ -9,27 +9,29 @@
    IDEA: the 18x24 sheet itself, being drawn on by an invisible classmate following the card.
    PICTURE: the full sheet in graphite, animated step by step.
    COLOUR and TYPE: brushed aluminum, frosted sheet, black ink; Big Shoulders Display and Inter Tight (matches the Castaic poster).
-   LAYOUT: sheet large on the left, the instruction card and controls on the right; stacked on phones. */
+   LAYOUT: sheet large on the left with the instruction card beside it; controls and counts in a row underneath; stacked on phones. */
 :root{color-scheme:light;--bg:#eceef0;--ink:#000;--mute:rgba(0,0,0,.6);--card:rgba(255,255,255,.6);--line:rgba(0,0,0,.2);--acc:#000;--accInk:#fff}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;color:var(--ink);font:16px/1.55 "Inter Tight",system-ui,sans-serif;overflow-x:clip;background:repeating-linear-gradient(90deg,rgba(255,255,255,.55) 0 1px,transparent 1px 3px,rgba(0,0,0,.022) 3px 4px,transparent 4px 7px),linear-gradient(115deg,#fff,#e9ebed 30%,#fff 50%,#e2e4e6 72%,#fafbfb) #eceef0}
 .band{padding:clamp(20px,3vw,44px) max(4vw,16px);max-width:1400px;margin:0 auto}
 h1{font:600 clamp(34px,4.4vw,56px)/.95 "Big Shoulders Display",sans-serif;text-transform:uppercase;margin:0 0 10px}
 .sub{color:var(--mute);margin:0 0 22px;max-width:70ch}
-.grid{display:grid;grid-template-columns:minmax(0,1fr) 360px;gap:clamp(16px,2.4vw,32px);align-items:start}
+.grid{display:grid;grid-template-columns:minmax(0,1fr) clamp(340px,34%,430px);gap:clamp(16px,2.4vw,32px);align-items:start}
 .sheet{position:relative;aspect-ratio:24/18;background:rgba(255,255,255,.6);border:1px solid rgba(0,0,0,.22);box-shadow:0 14px 30px -18px rgba(0,0,0,.35)}
 .sheet canvas{position:absolute;inset:0;width:100%;height:100%}
 .cap{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;color:var(--mute);font-size:14px;margin-top:10px}
 .card{background:var(--card);border:1px solid var(--line);border-radius:0;padding:18px}
-.card+.card{margin-top:14px}
+.fields{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px clamp(16px,2.4vw,32px)}
+.fields label{margin-top:8px}
 h2{font:600 11px/1 "Inter Tight",sans-serif;letter-spacing:.12em;text-transform:uppercase;margin:0 0 12px}
 ol{margin:0;padding:0;list-style:none;counter-reset:s}
-ol li{counter-increment:s;display:grid;grid-template-columns:28px minmax(0,1fr);gap:8px;padding:8px;border-radius:5px;cursor:pointer;color:var(--mute);transition:background .2s,color .2s}
+ol li{counter-increment:s;display:grid;grid-template-columns:28px minmax(0,1fr);gap:8px;padding:6px 8px;border-radius:0;font-size:14.5px;line-height:1.4;cursor:pointer;color:var(--mute);transition:background .2s,color .2s}
 ol li::before{content:counter(s);font-weight:800;width:24px;height:24px;border-radius:50%;display:grid;place-items:center;font-size:13px;border:1px solid var(--line)}
 ol li.done{color:var(--ink)}
 ol li.now{background:var(--acc);color:var(--accInk)}ol li.now::before{border-color:var(--accInk)}
-ol li .n{display:block;font-size:13px;opacity:.8}
-.btns{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
+ol li .n{display:block;font-size:12.5px;opacity:.8}
+.btns{display:grid;grid-template-columns:max-content 1fr 1fr 1fr;gap:6px;margin-top:12px}
+.btns button{padding:0 4px;font-size:13.5px;white-space:nowrap}
 button,select{font:inherit;font-size:15px;min-height:44px;padding:0 14px;border-radius:0;border:1px solid var(--line);background:transparent;color:var(--ink);cursor:pointer}
 button.pri{background:var(--acc);color:var(--accInk);border-color:var(--acc);font-weight:600}
 button:focus-visible,select:focus-visible,input:focus-visible,li:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
@@ -39,20 +41,19 @@ input[type=range]{width:100%;height:32px;accent-color:#000}
 select{width:100%;margin-top:4px;background:var(--card)}
 .stats{display:grid;grid-template-columns:1fr auto;gap:2px 12px;font-size:14px}
 .stats span:nth-child(even){text-align:right;font-variant-numeric:tabular-nums;font-weight:600}
-.warn{margin-top:10px;font-size:14px;padding:8px 10px;border-radius:5px;border:1px solid #000}
+.warn{margin-top:10px;font-size:14px;padding:8px 10px;border-radius:0;border:1px solid #000}
 .warn:empty{display:none}
-@media(max-width:900px){.grid{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:900px){.grid{grid-template-columns:minmax(0,1fr)}.btns{grid-template-columns:repeat(2,1fr)}.fields{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:520px){.fields{grid-template-columns:minmax(0,1fr)}}
 @media(prefers-reduced-motion:reduce){ol li{transition:none}}
 </style></head><body>
 <div class="band">
 <h1>Instruction drawing simulator</h1>
-<p class="sub">Each new drawing is one classmate following the six steps on an 18" × 24" sheet. Play it to watch the steps in order, or change the sliders to test how the instruction behaves.</p>
 <div class="grid">
 <div>
 <div class="sheet" id="sheet"><canvas id="cv" aria-label="Simulated pencil drawing"></canvas></div>
 <div class="cap"><span id="seedTxt"></span><span>24" × 18", landscape</span></div>
 </div>
-<div>
 <div class="card">
 <h2>The instructions</h2>
 <ol id="steps"></ol>
@@ -65,19 +66,20 @@ select{width:100%;margin-top:4px;background:var(--card)}
 </div>
 <div class="card">
 <h2>Test changes</h2>
-<label for="sN">Points in step 1 <b id="vN"></b></label><input type="range" id="sN" min="3" max="12" value="6">
-<label for="sMin">Smallest circle radius <b id="vMin"></b></label><input type="range" id="sMin" min="1" max="10" step="0.5" value="3">
-<label for="sMax">Largest circle radius <b id="vMax"></b></label><input type="range" id="sMax" min="1" max="10" step="0.5" value="8">
-<label for="sNest">Nested copies in step 5 <b id="vNest"></b></label><input type="range" id="sNest" min="0" max="6" value="2">
-<label for="mode">Step 4 rule</label>
-<select id="mode"><option value="all">Every place its circle crosses another</option><option value="three">Only where three circles nearly meet</option></select>
-<label for="sSpd">Drawing speed <b id="vSpd"></b></label><input type="range" id="sSpd" min="1" max="5" value="3">
+<div class="fields">
+<div><label for="sN">Points in step 1 <b id="vN"></b></label><input type="range" id="sN" min="3" max="12" value="6"></div>
+<div><label for="sMin">Smallest circle radius <b id="vMin"></b></label><input type="range" id="sMin" min="1" max="10" step="0.5" value="3"></div>
+<div><label for="sMax">Largest circle radius <b id="vMax"></b></label><input type="range" id="sMax" min="1" max="10" step="0.5" value="8"></div>
+<div><label for="sNest">Nested copies in step 5 <b id="vNest"></b></label><input type="range" id="sNest" min="0" max="6" value="2"></div>
+<div><label for="sSpd">Drawing speed <b id="vSpd"></b></label><input type="range" id="sSpd" min="1" max="5" value="3"></div>
+<div><label for="mode">Step 4 rule</label>
+<select id="mode"><option value="all">Every place its circle crosses another</option><option value="three">Only where three circles nearly meet</option></select></div>
+</div>
 </div>
 <div class="card">
 <h2>What this version made</h2>
 <div class="stats" id="stats"></div>
-<div class="warn" id="warn"></div>
-</div>
+<div class="warn" id="warn" hidden></div>
 </div>
 </div>
 </div>
