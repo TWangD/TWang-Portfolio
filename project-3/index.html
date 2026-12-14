@@ -46,9 +46,10 @@ a{color:#000;text-decoration:none;border-bottom:1px solid #000;padding-bottom:3p
 .steps b{font:600 20px/1 var(--head);margin-right:8px}
 .steps .label{color:#000}
 #ver{right:64px;top:40px}
-.nav{right:64px;top:48px;display:flex;gap:36px}
-.nav a{font:600 13px/1 var(--body);letter-spacing:.14em;text-transform:uppercase;border:0;border-bottom:1px solid transparent;padding:0 0 5px;transition:border-color .25s}
-.nav a:hover,.nav a:focus-visible{border-bottom-color:#000;outline:0}
+.nav{font:600 11px/1 var(--body);letter-spacing:.12em;text-transform:uppercase;border:0;padding:0}
+.nav:hover,.nav:focus-visible{text-decoration:underline;outline:0}
+#back{left:64px;top:20px}
+.proc{right:64px;top:20px}
 </style>
 </head>
 <body>
@@ -78,7 +79,8 @@ a{color:#000;text-decoration:none;border-bottom:1px solid #000;padding-bottom:3p
   <div><b>06</b></div>
  </div>
  <span class="label" id="ver" hidden></span>
- <nav class="nav"><a class="proc" href="process/">Process</a><a href="../">Portfolio</a></nav>
+ <a class="nav" id="back" href="../">← TWang Portfolio</a>
+ <a class="nav proc" href="process/">Process</a>
 </main>
 <script>
 // scale the 1920x1080 sheet to the window
