@@ -8,7 +8,7 @@
 // Things to change are at the top: timing, colours, and the line styles.
 
 const DRAW_SECONDS = 90;          // how long the drawing takes to draft itself (it runs once, then stays)
-const DESCRIPTIONS = false;       // false = headings only; true brings back the sentences under each heading
+const DESCRIPTIONS = true;        // false = headings only; true brings back the sentences under each heading
 const COLOUR = '#c6cbd0';         // the flowing shape behind the tower: a quiet darker silver (red was too loud)
 const PAPER = '#fff';             // things picked out in white on each floor
 const ACCENT = {design: PAPER, history: PAPER, ecology: PAPER, justice: PAPER, spatial: '#000', marine: PAPER, writing: PAPER};
@@ -181,12 +181,12 @@ function spiral(floors, reach) {                      // a spiral stair in its o
 const outside = up => flight([PX + 1, up ? 22 : 2, 0], [PX + 1, up ? 2 : 22, FLOOR], [2.6, 0], 24);   // the stair on the outside of the tower, one flight per floor
 
 GROUP = 99;
-marks.push({head: '295 CHATS', body: 'I scanned the titles of 295 chats from 2023–2026 and read several conversations. I didn’t read every message, so this is a pattern-based impression.', x: 1196, y: 150, cost: 120, group: 99});
+marks.push({head: '295 CHATS', body: 'I read the titles of 295 chats from 2023–2026, and several conversations. This is an impression built from patterns.', x: 1196, y: 150, cost: 120, group: 99});
 GROUP = -1;
 
 // ---------- 0. the site: grid, contours and spot levels, trees, water, planter ----------
 for (let c = 0; c < 7; c++) { const o = []; for (let x = -110; x <= 120; x += 2) o.push([x + c * 6, x * -.55 + c * 15 - 20 + 5 * Math.sin(x * .07 + c * 1.3)]); add(o, {w: .6, a: .3}); }
-tree(-16, 26, 5, 15); tree(50, 22, 4.2, 12); tree(66, 4, 3.4, 9);
+tree(50, 22, 4.2, 12); tree(66, 4, 3.4, 9);
 ZOOM = [36, 52, 1.9];
 // angling: water with an uneven bank, ripples, stones, reeds, fish, and a jetty with a rod left on it
 { const bank = k => { const o = []; for (let i = 0; i <= 72; i++) { const a = i / 72 * Math.PI * 2, w = 1 + .09 * Math.sin(a * 3 + 1) + .05 * Math.sin(a * 7 + 2); o.push([POND.x + Math.cos(a) * POND.rx * w * k, POND.y + Math.sin(a) * POND.ry * w * k, 0]); } return o; };
@@ -217,7 +217,7 @@ add(rect(6, PY + 17, 19, PY + 22, -6));
 flight([PX + 5, 5, 0], [PX + 16, 5, -6], [0, 11], 13);
 fill(ring(15, 13, 3.2, 3.2, 2.5, 32), ACCENT.justice, .7); lathe(15, 13, [[3.2, 2.3], [3.2, 2.5]]); line([15, 13, 0], [15, 13, 2.3], THIN);
 for (let i = 0; i < 7; i++) { const a = i / 7 * Math.PI * 2 + .3, x = 15 + Math.cos(a) * 4.9, y = 13 + Math.sin(a) * 4.9; add(ring(x, y, .9, .9, 0, 16), THIN); add(ring(x, y, .9, .9, 1.6, 16)); }
-callout([15, 13, 2.5], 'COMMONS', 'Environmental justice and how communities experience change. A person’s sense of belonging.', 'L', 10);
+callout([15, 13, 2.5], 'COMMONS', 'Environmental justice, and how communities live through change.', 'L', 10);
 
 // ---------- level 1. DESIGN: a drafting table with a sheet and parallel bar, a stool, a plan chest ----------
 level(1); plate(rectPoly(0, 0, PX, PY)); archWallX(0, PX, 0, 4); archWallY(0, PY, 0, 3);
@@ -228,7 +228,7 @@ add(rect(10, 9, 19, 14, 3)); add(rect(11.2, 10, 17.8, 13, 3), THIN); line([14.5,
 line([8.6, 14.4, 3], [21.4, 14.4, 3]); line([8.6, 14.1, 3], [21.4, 14.1, 3], THIN);
 lathe(25, 18, [[1.05, 1.9], [1.05, 2.1]]); line([25, 18, 0], [25, 18, 1.9], THIN); add(ring(25, 18, 1.05, 1.05, 0, 20), THIN);
 wallSeg(3, 1, 17, 3.6, 0, 2.6, false); for (const z of [.65, 1.3, 1.95]) line([3, 3.6, z], [17, 3.6, z], THIN);
-callout([10, 13, 3], 'DESIGN', 'Interior, architectural, landscape, and product design. A design student or emerging designer.', 'L');
+callout([10, 13, 3], 'DESIGN', 'A design student, working across interiors, architecture, landscape and products.', 'L');
 
 // ---------- level 2. HISTORY, HERITAGE: a colonnade (cut columns, centre lines, beam) and an arch ----------
 level(2); plate(rectPoly(0, 0, PX, PY)); archWallX(0, PX, 0, 5, 9, 0, 2.3); archWallY(0, PY, 0, 3, 9, 0, 2.6);   // an arcade
@@ -240,7 +240,7 @@ add(rect(4.6, 14.9, 25.4, 17.1, 9)); add(rect(4.6, 14.9, 25.4, 17.1, 10)); for (
   for (const [x, y] of [[gx, gy - 4.5], [gx + T, gy - 4.5], [gx + T, gy + 4.5], [gx, gy + 4.5]]) line([x, y, 0], [x, y, 8.4]);
   add(face(gx)); add(face(gx + T), THIN);
   line([gx, gy, 0], [gx, gy, 9.6], CL); line([gx, gy - half - 1, spring], [gx, gy + half + 1, spring], CL); line([gx, gy, spring], [gx, gy + half * .707, spring + half * .707], THIN); }
-callout([6, 16, 6], 'HERITAGE', 'Art, design history, cultural heritage, and provenance. Memory, identity, and lived experience.', 'L');
+callout([6, 16, 6], 'HISTORY', 'Art and design history, cultural heritage and provenance: where things come from.', 'L');
 
 // ---------- level 3. ECOLOGY, PLANNING: a block model of a neighbourhood with its shared green ----------
 level(3); plate([[4, 0], [30, 0], [PX, 4], [PX, 20], [30, PY], [4, PY], [0, 20], [0, 4]]); archWallX(4, 30, 0, 4); archWallY(4, 20, 0, 3);   // an octagon: the square base turns toward the round floors above
@@ -250,7 +250,7 @@ add(rect(9, 7, 25, 19, 0)); add(rect(9, 7, 25, 19, .5), HEAVY); for (const [x, y
   for (let gy = 0; gy < 3; gy++) for (let gx = 0; gx < 4; gx++) { const x = 10.2 + gx * 3.6, y = 8.2 + gy * 3.6, h = hts[i++];
     if (!h) { fill(rect(x, y, x + 2.6, y + 2.6, .5), ACCENT.ecology, .9); add(rect(x, y, x + 2.6, y + 2.6, .5)); continue; }
     add(rect(x, y, x + 2.6, y + 2.6, .5), THIN); add(rect(x, y, x + 2.6, y + 2.6, .5 + h)); for (const [a, b] of [[x,y],[x+2.6,y],[x+2.6,y+2.6],[x,y+2.6]]) line([a, b, .5], [a, b, .5 + h], THIN); } }
-callout([13, 12, 4], 'PROGRAMMING', 'Sustainability, regenerative design, ecology, and urban planning. The feel of a room, a neighborhood.', 'L', 10);
+callout([13, 12, 4], 'PROGRAMMING', 'Urban planning, ecology and regenerative design: deciding what a place is for.', 'L', 10);
 
 // ---------- level 4. MARINE BIOLOGY: a glass tank with jellyfish, fish and weed ----------
 level(4); roundFloor(15, 7);
@@ -271,7 +271,7 @@ level(4); roundFloor(15, 7);
   jelly(10, 10, 5.2, 2.2, 0); jelly(19, 15, 4.6, 1.6, 2); jelly(21.5, 9, 5.6, 1.1, 4);
   for (const f of [fish(13, 2.4, 0, .22), fish(16.5, 3.4, 2.2, .17), fish(11, 5.8, 4, .26)]) add(f(0), THIN, {live: f});
   for (const [x, y, h] of [[7, 16, 3.6], [23, 12, 3], [15, 17.6, 2], [9.5, 8, 2.4]]) for (let b = 0; b < 5; b++) { const hh = h * (.55 + .45 * Math.abs(Math.sin(b * 2.3 + x))), dx = (b - 2) * .3; const weed = t => { const o = []; for (let i = 0; i <= 10; i++) o.push([x + dx + (b - 2) * .12 * i / 3 + Math.sin(i * .5 + t * .9 + x + b) * .3 * i / 6, y, i / 10 * hh]); return o; }; add(weed(0), THIN, {live: weed}); } }
-callout([9, 12, 5], 'MARINE BIOLOGY', '', 'L', -30);
+callout([9, 12, 5], 'MARINE BIOLOGY', 'Not in the chats I read. You added this floor yourself.', 'L', -30);
 
 // ---------- level 5. SPATIAL COMPUTING, IMMERSIVE MEDIA, AUDIO: a perspective set-up inside rings of sound ----------
 level(5); roundFloor(13.8, 6.6);
@@ -283,7 +283,7 @@ add(closed([[SP.x - 8, PP, 0], [SP.x + 8, PP, 0], [SP.x + 8, PP, 8], [SP.x - 8, 
 line([SP.x - 8, PP, 4], [SP.x + 8, PP, 4], CL); line([SP.x, PP, 0], [SP.x, PP, 8], CL);
 for (const [x, z] of [[-8, 0], [8, 0], [8, 8], [-8, 8]]) line([SP.x + x, PP, z], [SP.x, PP, 4], {w: .6, a: .4});
 for (const dx of [-11, 11]) { const x = SP.x + dx, y = SP.y + 1; line([x, y, 0], [x, y, 4.4], THIN); wallSeg(x - .8, y - .8, x + .8, y + .8, 4.4, 6.2, false); add(ring(x, y, 1.1, 1.1, 0, 16), THIN); }
-callout([SP.x - 6, SP.y - 1, 0], 'SPATIAL COMPUTING', 'Spatial computing, immersive media, and spatial audio.', 'L');
+callout([SP.x - 6, SP.y - 1, 0], 'SPATIAL COMPUTING', 'Immersive media and spatial audio: space you can step inside and hear.', 'L');
 
 // ---------- level 6. WRITING: a desk with a ruled sheet, a seat, a bookshelf ----------
 level(6); roundFloor(12.6, 6.4);
@@ -292,7 +292,7 @@ fill(rect(10, 11.2, 16, 15.4, 2.9), ACCENT.writing, .9); add(rect(10, 11.2, 16, 
 for (let i = 0; i < 5; i++) { const y = 11.8 + i * .75; line([10.6, y, 2.9], [15.4, y, 2.9], {w: .6}, {col: '#fff'}); line([10.6, y + .28, 2.9], [15.4 - (i % 3) * 1.1, y + .28, 2.9], {w: .6}, {col: '#fff'}); }
 add(rect(21, 12, 23.6, 14.6, 0), THIN); add(rect(21, 12, 23.6, 14.6, 1.7)); for (const [x, y] of [[21,12],[23.6,12],[23.6,14.6],[21,14.6]]) line([x, y, 0], [x, y, 1.7], THIN);
 wallSeg(11, 2, 23, 4, 0, 5.6, false); for (const z of [1.3, 2.6, 3.9]) line([11, 4, z], [23, 4, z], THIN); for (let i = 0; i < 10; i++) for (const z of [1.3, 2.6, 3.9]) line([11.6 + i * 1.1, 4, z], [11.6 + i * 1.1, 4, z + 1.1 - ((i + z * 10) % 3) * .2], THIN);
-callout([11, 13, 2.9], 'LITERATURE', 'Reflective and visual, using familiar images and metaphors to make academic ideas feel human.', 'L', 0);
+callout([11, 13, 2.9], 'LITERATURE', 'Reflective writing that uses familiar images to make academic ideas feel human.', 'L', 0);
 
 // ---------- level 7. the top floor so far, open to the sky: photography (a view marker) ----------
 level(7);
@@ -302,7 +302,7 @@ for (let a = 0; a < 360; a += 45) col(CX + Math.cos((a + 15) * DEG) * 10.2, CY +
   for (const a of [90, 210, 330]) line([x + Math.cos(a * DEG) * 1.5, y + Math.sin(a * DEG) * 1.5, 0], [x, y, zt - .4]); line([x, y, zt - .4], [x, y, zt]);
   box(x - .9, y - .55, x + .9, y + .55, zt, zt + 1.1); box(x - .3, y - .5, x + .35, y + .2, zt + 1.1, zt + 1.4, THIN);
   add(lens(y + .55, .45)); add(lens(y + 1.3, .45)); add(lens(y + 1.3, .3), THIN); for (const d of [-.45, .45]) line([x + d, y + .55, zt + .55], [x + d, y + 1.3, zt + .55]); }                    // photography: a view marker on the terrace
-callout([9.6, 17.4, 4.9], 'PHOTOGRAPHY', 'A topic explored, not assumed to be a hobby.', 'L', -60);
+callout([9.6, 17.4, 4.9], 'PHOTOGRAPHY', 'A subject you looked into. I cannot say it is a hobby.', 'L', -60);
 
 // ---------- above: the floors not built yet. The tower has no roof. ----------
 for (const [n, a, r] of [[8, .55, 10.2], [9, .32, 9.2], [10, .16, 8.2]]) {
