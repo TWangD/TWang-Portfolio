@@ -7,14 +7,14 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@500;600;700&family=Inter+Tight:wght@400;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/portrait.css">
+<link rel="stylesheet" href="css/portrait.css?v=3">
 </head>
 <body>
 <!-- Project 2: Portrait in the Cyber Space.
      A portrait of a person as an AI described them, drawn as a place.
      The drawing drafts itself once and then stays. The tower has no roof, because the journey is still going.
      The drawing itself is in js/place.js. -->
-<canvas id="jellies" aria-hidden="true"></canvas>
+<canvas id="jellies" aria-hidden="true" style="position:fixed;inset:0;width:100%;height:100%;z-index:-1;pointer-events:none"></canvas>
 <main id="stage">
  <canvas id="place" role="img" aria-label="An architectural drawing of a tower that drafts itself. Each floor holds one subject: a round table, a drafting table, a colonnade and an arch, a block model of a neighbourhood, a tank of jellyfish, a perspective set-up inside rings of sound, a writing desk. The top floor is open to the sky and dashed outlines of floors not built yet rise above it. Around the base are stairs, trees, contours and a pond."></canvas>
  <a class="back" href="../">← TWang Portfolio</a>
@@ -32,6 +32,6 @@
   </section>
 </main>
 <script src="../js/jellyfish.js?v=23"></script>
-<script src="js/place.js"></script>
+<script src="js/place.js?v=3"></script>
 </body>
 </html>
