@@ -213,7 +213,7 @@ add([[-5, PY + 5, -6], [PX + 5, PY + 5, -6], [PX + 5, -4, -6]], THIN);
 archWallX(0, PX, 0, 5); archWallY(0, PY, 0, 3, 6.6, 0, 1.9);
 for (const [x, y] of [[1, PY - 1], [PX - 1, PY - 1], [PX - 1, 1]]) col(x, y); core(); outside(true);
 flight([6, PY + 5, 0], [6, PY + 17, -6], [13, 0], 14);                                                       // the grand stair down to the ground
-add(rect(6, PY + 17, 19, PY + 22, -6)); flight([6, PY + 17, -6], [-6, PY + 17, -10], [0, 5], 10);
+add(rect(6, PY + 17, 19, PY + 22, -6));
 flight([PX + 5, 5, 0], [PX + 16, 5, -6], [0, 11], 13);
 fill(ring(15, 13, 3.2, 3.2, 2.5, 32), ACCENT.justice, .7); lathe(15, 13, [[3.2, 2.3], [3.2, 2.5]]); line([15, 13, 0], [15, 13, 2.3], THIN);
 for (let i = 0; i < 7; i++) { const a = i / 7 * Math.PI * 2 + .3, x = 15 + Math.cos(a) * 4.9, y = 13 + Math.sin(a) * 4.9; add(ring(x, y, .9, .9, 0, 16), THIN); add(ring(x, y, .9, .9, 1.6, 16)); }
