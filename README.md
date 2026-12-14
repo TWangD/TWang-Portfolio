@@ -1,14 +1,14 @@
-# GMDP-549A-01.26FA
-Archive of GMDP-549A-01.26FA work. Live site: https://twangd.github.io/GMDP-549A-01.26FA/
+# TWang Portfolio
+Archive of course work: GMDP-549A-01 and GMDP-504-01. Live site: https://twangd.github.io/GMDP-549A-01.26FA/
 
 ## Layout
 
 | Folder | What it is | Live link |
 | --- | --- | --- |
-| `/` (`index.html`) | Placeholder landing page: a card per project (thumbnails in `thumbs/`) | https://twangd.github.io/GMDP-549A-01.26FA/ |
+| `/` (`index.html`) | Landing page "TWang Portfolio": one section per course (GMDP-549A-01, GMDP-504-01), a card per project (thumbnails in `thumbs/`) | https://twangd.github.io/GMDP-549A-01.26FA/ |
 | `project-1/` | GMDP-549A-01.26FA Project 1: Castaic Lake motion poster | https://twangd.github.io/GMDP-549A-01.26FA/project-1/ |
 | `project-3/` | GMDP-549A-01.26FA Project 3: INDEX / INSTRUCTION poster (P3 Drawing Systems) | https://twangd.github.io/GMDP-549A-01.26FA/project-3/ |
-| `gmdp-504/` | GMDP 504 research paper (Hasselblad 907X & CFV 100C): a page that shows and links the PDF | https://twangd.github.io/GMDP-549A-01.26FA/gmdp-504/ |
+| `gmdp-504/` | GMDP-504-01 research paper (Hasselblad 907X & CFV 100C): a page that shows and links the PDF | https://twangd.github.io/GMDP-549A-01.26FA/gmdp-504/ |
 | `js/jellyfish.js` | Draws and animates the landing page's jellyfish live behind the page, as technical-drafting linework: one main jellyfish (`FRONT`) with drafting marks, and faint ones behind it (`GHOSTS`); those two tables at the top set where each sits, how big, which way it points and how strong its ink is | |
 | `tools/` | Scripts that generated Project 3's graphics | |
 
