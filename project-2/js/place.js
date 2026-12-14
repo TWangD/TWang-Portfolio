@@ -3,7 +3,7 @@
 //
 // The place is laid out on a ground plan (x to the right, y toward the viewer, z up) and shown
 // in an isometric view. Each line is added to a list in the order the machine "drafts" it:
-// solid = what it says it knows, dashed = what it guesses, nothing = what it did not read.
+// lines = what it says it knows or guesses, nothing = what it did not read.
 //
 // Things to change are at the top: timing, colours, and the line styles.
 
@@ -19,7 +19,7 @@ const ACCENT = {                  // one accent colour for each of the six recur
 const KNOWN = {w: 1.15};                          // ordinary solid line
 const HEAVY = {w: 2.7};                           // walls where they meet the floor
 const THIN  = {w: .7, a: .62};                    // light solid line
-const GUESS = {w: 1, a: .82, dash: [7, 5]};       // dashed = guessed
+const GUESS = KNOWN;                              // topics only explored: drawn like the rest (Tian: known and guessed go together)
 const AXIS  = {w: .6, a: .2, dash: [20, 5, 2, 5]};// construction lines
 
 // ---------- view ----------
@@ -139,15 +139,15 @@ for (const wd of widths) {
 }
 for (const [x, y] of [[-20, 46.6], [-18.6, 47.2], [3, 48.6], [22, 46.4], [23.2, 47.1], [24.4, 46.3], [44, 48.8], [45.3, 48.2]]) add(ring(x, y, .45, .45, 0, 10));   // people
 
-// ---------- 10. guesses: topics only explored ----------
-for (const [x0, y0] of [[-33, 17.5], [-21, 12]]) { add(rect(x0, y0, x0 + 9, y0 + 5), GUESS); for (let i = 1; i < 4; i++) line([x0, y0 + i * 1.25], [x0 + 9, y0 + i * 1.25], {w: .7, a: .6, dash: [3, 4]}); }   // garden beds
-add(ring(POND.x, POND.y, POND.rx, POND.ry, 0, 60, .05, 1), GUESS); add(ring(POND.x, POND.y, POND.rx * .62, POND.ry * .62, 0, 40, .08, 2), {w: .7, a: .5, dash: [3, 5]});
+// ---------- 10. topics only explored ----------
+for (const [x0, y0] of [[-33, 17.5], [-21, 12]]) { add(rect(x0, y0, x0 + 9, y0 + 5), GUESS); for (let i = 1; i < 4; i++) line([x0, y0 + i * 1.25], [x0 + 9, y0 + i * 1.25], THIN); }   // garden beds
+add(ring(POND.x, POND.y, POND.rx, POND.ry, 0, 60, .05, 1), GUESS); add(ring(POND.x, POND.y, POND.rx * .62, POND.ry * .62, 0, 40, .08, 2), THIN);
 for (let i = 0; i < 3; i++) add(fishPts(i, 0), {w: 1, a: .9}, {live: 'fish' + i});
 { const o = []; for (let i = 0; i <= 16; i++) { const u = i / 16; o.push([-17 + (POND.x + 3 + 17) * u, 33.5, 5.5 * Math.sin(Math.PI * (1 - u) * .5) * (1 - u * .15) * (u < 1 ? 1 : 0)]); } add([[-17, 33.5, 0], ...o], GUESS); }   // a rod and its line
 { const o = []; for (let i = 0; i <= 28; i++) { const a = i / 28 * Math.PI * 2 - Math.PI / 2; o.push([-19.5, 20 + Math.cos(a) * 3.6, 3.9 + Math.sin(a) * 3.6]); } add(o, GUESS); add([[-19.5, 13, 0], [-19.5, 13, 5.2], [-19.5, 27, 5.2], [-19.5, 27, 0]], GUESS); }   // a round gate
 for (let i = 0; i < 7; i++) { const u = i / 6; add(ring(-3 - u * 14, 12.5 + Math.sin(u * 2.6) * 7.5, .8, .6, 0, 12), GUESS); }   // stepping stones from the garden door
-box(-8.6, 34.4, -7.4, 35.6, 2.6, 3.4, GUESS); for (const [x, y] of [[-9.2, 36.2], [-6.8, 36], [-8, 33.6]]) line([-8, 35, 2.6], [x, y, 0], {w: .7, a: .6, dash: [3, 4]});   // a camera on a tripod
-line([-8, 35, 3], [-24, 24, 0], {w: .7, a: .5, dash: [2, 6]}); line([-8, 35, 3], [-30, 38, 0], {w: .7, a: .5, dash: [2, 6]});
+box(-8.6, 34.4, -7.4, 35.6, 2.6, 3.4, GUESS); for (const [x, y] of [[-9.2, 36.2], [-6.8, 36], [-8, 33.6]]) line([-8, 35, 2.6], [x, y, 0], THIN);   // a camera on a tripod
+line([-8, 35, 3], [-24, 24, 0], THIN); line([-8, 35, 3], [-30, 38, 0], THIN);
 
 // ---------- timing: marks are drafted one after another ----------
 { let total = 0; for (const m of marks) total += m.cost; let t = 0; for (const m of marks) { m.t0 = t / total * DRAW_SECONDS; t += m.cost; m.t1 = t / total * DRAW_SECONDS; } }

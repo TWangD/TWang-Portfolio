@@ -12,16 +12,15 @@
 <body>
 <!-- Project 2: Portrait in the Cyber Space.
      A portrait of a person as an AI described them, drawn as a place.
-     The drawing drafts itself once and then stays. Solid lines are what the machine
-     says it knows, dashed lines are its guesses, and the empty room is the part it did not read.
+     The drawing drafts itself once and then stays. The lines are what the machine
+     says it knows or guesses, and the empty room is the part it did not read.
      The drawing itself is in js/place.js. -->
 <main id="stage">
- <canvas id="place" role="img" aria-label="A drafting drawing of a place that draws itself: a house with a studio, a gallery, a sound room and a writing room, one room left empty, a garden with a dashed pond, and a street of neighbours. Solid lines are known, dashed lines are guessed, blank areas were not read."></canvas>
+ <canvas id="place" role="img" aria-label="A drafting drawing of a place that draws itself: a house with a studio, a gallery, a sound room and a writing room, one room left empty, a garden with a pond, and a street of neighbours. Lines are what is known, blank areas were not read."></canvas>
  <a class="back" href="../">← TWang Portfolio</a>
  <h1 class="word">Portrait</h1>
  <ul class="key" aria-label="Line types">
   <li><svg viewBox="0 0 64 8" aria-hidden="true"><path d="M0 4H64" stroke="#000" stroke-width="1.6"/></svg>Known</li>
-  <li><svg viewBox="0 0 64 8" aria-hidden="true"><path d="M0 4H64" stroke="#000" stroke-width="1.2" stroke-dasharray="7 5"/></svg>Guessed</li>
   <li><svg viewBox="0 0 64 8" aria-hidden="true"><path d="M0 1V4H9M55 4H64V1" stroke="#000" stroke-width="1.6" fill="none"/></svg>Not read</li>
  </ul>
 </main>
