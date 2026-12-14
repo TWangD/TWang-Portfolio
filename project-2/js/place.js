@@ -8,22 +8,17 @@
 // Things to change are at the top: timing, colours, and the line styles.
 
 const DRAW_SECONDS = 90;          // how long the drawing takes to draft itself (it runs once, then stays)
-const ACCENT = {                  // one accent colour for each subject
-  design:  '#f26a1b',             // interior / architecture / landscape / product design: the work table
-  history: '#e0a11a',             // art, design history, heritage: the cut columns
-  ecology: '#a9b400',             // sustainability, ecology, planning: the trees
-  justice: '#6f8f2a',             // communities and how they experience change: the shared green, the round table
-  spatial: '#0f8f8c',             // spatial computing, immersive media, spatial audio: the sound rings
-  marine:  '#2f86c4',             // marine biology: the water in the tank
-  writing: '#0b5f6b',             // writing and visual storytelling: the page on the desk
-};
+const COLOUR = '#e5482b';         // the one colour of the page: the flowing shape behind the tower
+const PAPER = '#fff';             // things picked out in white on each floor
+const ACCENT = {design: PAPER, history: PAPER, ecology: PAPER, justice: PAPER, spatial: '#000', marine: PAPER, writing: PAPER};
 const KNOWN = {w: 1.15};                          // ordinary solid line
 const HEAVY = {w: 2.7};                           // walls where they meet the floor
 const THIN  = {w: .7, a: .62};                    // light solid line
 const AXIS  = {w: .6, a: .2, dash: [20, 5, 2, 5]};// construction lines
 
 // ---------- view ----------
-const K = 6.2, OX = 985, OY = 752;                // design space is 1600 x 900
+const DW = 1600, DH = 2120;                       // the page is drawn in a 1600 x 2120 space and scaled to the window's width
+const K = 11.5, OX = 750, OY = 1540;
 const TURN_X = 30, TURN_Y = 30, DEPTH = 1;        // the view: 30 / 30 is a true isometric
 const rad = d => d * Math.PI / 180;
 const LOW = .56;                                  // below 1 = seen from lower down, so the floors of the tower do not hide each other
@@ -32,26 +27,33 @@ const P = (x, y, z = 0) => [OX + (x * AX[0] + y * AY[0]) * K, OY + (x * AX[1] + 
 
 // ---------- the list of marks ----------
 const marks = [];
+let GROUP = -1;                                    // marks are drafted group by group, highest first: the tower is read from the roof down
 let BASE = [0, 0, 0];                               // where the next marks are placed: [x, y, height]. Each floor sets it.
 function add(pts, style = KNOWN, extra = {}) {
   const B = BASE, p = extra.screen ? pts : pts.map(q => P(q[0] + B[0], q[1] + B[1], (q[2] || 0) + B[2]));
   let len = 0; const cum = [0];
   for (let i = 1; i < p.length; i++) { len += Math.hypot(p[i][0] - p[i-1][0], p[i][1] - p[i-1][1]); cum.push(len); }
   marks.push({p, cum, len: Math.max(len, 1), w: style.w || 1, a: style.a ?? 1, dash: style.dash || null,
-              col: extra.col || '#000', fill: extra.fill || null, fa: extra.fa ?? .78, live: extra.live || null, base: B, fade: extra.fade || null, cost: extra.fill ? 90 : Math.max(len, 12)});
+              col: extra.col || '#000', fill: extra.fill || null, fa: extra.fa ?? .78, live: extra.live || null, base: B, group: GROUP, fade: extra.fade || null, cost: extra.fill ? 90 : Math.max(len, 12)});
 }
 const line = (a, b, s, e) => add([a, b], s, e);
-// A callout: a dot on the element, a leader line with a level shoulder, and a label in small capitals.
-// at = the point on the element [x, y, height]; lines = the words; dx, dy = where the label sits from that point, in page units.
-const LABEL_X = 1318;                               // the tower's labels line up in one column at this x
-function callout(at, lines, dx = null, dy = -34) {
-  const a = P(at[0] + BASE[0], at[1] + BASE[1], (at[2] || 0) + BASE[2]), right = dx === null || dx > 0;
-  const ex = dx === null ? LABEL_X : a[0] + dx, ey = a[1] + dy, sh = right ? -46 : 46, dot = [];
-  for (let i = 0; i <= 12; i++) { const t = i / 12 * Math.PI * 2; dot.push([a[0] + Math.cos(t) * 2.4, a[1] + Math.sin(t) * 2.4]); }
+// A callout: a dot on the element, a leader line with a level shoulder, then a heading and a few lines of text.
+// at = the point on the element [x, y, height]; side = 'L' or 'R' column; dy moves the text up or down from that point.
+const COL = {L: 96, R: 1196, width: 310};
+function callout(at, head, body, side, dy = 0) {
+  const a = P(at[0] + BASE[0], at[1] + BASE[1], (at[2] || 0) + BASE[2]), y = a[1] + dy, dot = [];
+  const end = side === 'R' ? COL.R - 14 : COL.L + COL.width + 14, sh = side === 'R' ? end - 50 : end + 50;
+  for (let i = 0; i <= 12; i++) { const t = i / 12 * Math.PI * 2; dot.push([a[0] + Math.cos(t) * 3, a[1] + Math.sin(t) * 3]); }
   add(dot, KNOWN, {fill: '#000', fa: 1, screen: true});
-  add([a, [ex + sh, ey], [ex - (right ? 8 : -8), ey]], {w: .8}, {screen: true});
-  marks.push({text: lines, x: ex, y: ey, align: right ? 'left' : 'right', cost: 70});
+  add([a, [sh, y], [end, y]], {w: .9}, {screen: true});
+  marks.push({head, body, x: COL[side], y, cost: 120, group: GROUP});
 }
+function note(at, text, dx, dy) {                    // a small label beside something on the site
+  const a = P(at[0], at[1], at[2] || 0), ex = a[0] + dx, ey = a[1] + dy, right = dx > 0;
+  add([a, [ex + (right ? -40 : 40), ey], [ex - (right ? 8 : -8), ey]], {w: .8}, {screen: true});
+  marks.push({note: text, x: ex, y: ey, align: right ? 'left' : 'right', cost: 60, group: GROUP});
+}
+function blob(x, y, w, h, r, cut = false) { marks.push({blob: [x, y, w, h, r], cut, cost: 45, group: GROUP}); }   // a rounded patch of the colour (cut = rubs the colour out instead)
 const closed = pts => pts.concat([pts[0]]);
 const rect = (x0, y0, x1, y1, z = 0) => closed([[x0,y0,z],[x1,y0,z],[x1,y1,z],[x0,y1,z]]);
 function ring(cx, cy, rx, ry = rx, z = 0, n = 40, wob = 0, ph = 0) {
@@ -94,7 +96,7 @@ function treeSym(x, y, r, h) {                       // landscape plan symbol fo
 function shrub(x, y, r, z) { const o = []; for (let i = 0; i <= 40; i++) { const a = i / 40 * Math.PI * 2; const k = 1 + .16 * Math.abs(Math.sin(a * 3.5)); o.push([x + Math.cos(a) * r * k, y + Math.sin(a) * r * k, z]); } add(o); add(ring(x, y, .18, .18, z, 8), THIN); }
 function tick(x, y) { line([x - .8, y + .8], [x + .8, y - .8]); }                                    // dimension tick
 function bubble(x, y) { add(ring(x, y, 1.9, 1.9, 0, 28)); }                                            // grid bubble
-const POND = {x: -30, y: 34, rx: 7.5, ry: 4.8}, SP = {x: 17, y: 17}, PP = 6;   // pond; station point and picture plane of the perspective set-up
+const POND = {x: 36, y: 52, rx: 7.5, ry: 4.8}, SP = {x: 17, y: 17}, PP = 6;   // pond; station point and picture plane of the perspective set-up
 function fishPts(i, time) {                          // a fish circling the pond
   const a = i * 2.3 + time * (.10 + i * .025), rx = POND.rx * (.42 + i * .13), ry = POND.ry * (.42 + i * .13);
   const cx = POND.x + Math.cos(a) * rx, cy = POND.y + Math.sin(a) * ry;
@@ -107,20 +109,35 @@ function fishPts(i, time) {                          // a fish circling the pond
 // A plate of 34 x 24 on every floor, floors FLOOR apart. From the ground up:
 // site and entrance, design, history, planning, marine biology, the floor that was not read, spatial media, writing, roof.
 const PX = 34, PY = 24, FLOOR = 11.5, SLAB = .8;
-const level = n => { BASE = [0, 0, n * FLOOR]; };
-function storey(walls = true) {                      // slab, two cut back walls with hatching and windows, four columns, the core
+const level = n => { BASE = [0, 0, n * FLOOR]; GROUP = n; };
+const levelY = n => P(PX / 2, PY / 2, n * FLOOR)[1];   // where a level sits down the page
+function storey(walls = true) {                      // white plate, slab, two cut back walls with hatching and windows, four columns, the core
+  fill(rect(0, 0, PX, PY, 0), PAPER, .93);
   add(rect(0, 0, PX, PY, -SLAB), THIN); add(rect(0, 0, PX, PY, 0), HEAVY); for (const [x, y] of [[0, PY], [PX, PY], [PX, 0]]) line([x, y, -SLAB], [x, y, 0]);
   if (walls) { wallSeg(0, -T, 12, 0); windowSeg(12, -T, 22, 0); wallSeg(22, -T, PX, 0); wallSeg(-T, -T, 0, 8); windowSeg(-T, 8, 0, 16); wallSeg(-T, 16, 0, PY); }
   for (const [x, y] of [[0, PY - 1], [PX - 1, PY - 1], [PX - 1, 0]]) { add(rect(x, y, x + 1, y + 1, 0)); for (const [a, c] of [[x, y], [x + 1, y], [x + 1, y + 1], [x, y + 1]]) line([a, c, 0], [a, c, FLOOR - SLAB], THIN); }
   add(rect(27, 1, 32, 6, 0)); line([27, 1], [32, 6], THIN); line([32, 1], [27, 6], THIN); for (const [x, y] of [[27, 6], [32, 6], [32, 1]]) line([x, y, 0], [x, y, FLOOR - SLAB], {w: .6, a: .4});   // lift and stair core
 }
 
+// ---------- the colour: a flowing shape behind the tower, missing where the machine did not read ----------
+GROUP = 99;
+{ const y = levelY, R = 66;
+  blob(470, y(9.25), 660, y(-1.25) - y(9.25), 90);                  // the spine behind the tower
+  blob(800, y(9.25), 700, y(7) - y(9.25), R);                       // right: roof and writing
+  blob(90, y(7) + 14, 710, y(6) - y(7) - 14, R);                    // left: spatial media
+  blob(800, y(5), 760, y(3) - y(5), R);                             // right: marine biology and planning
+  blob(40, y(3) + 14, 760, y(1) - y(3) - 14, R);                    // left: history and design
+  blob(800, y(1) + 14, 690, y(-1.25) - y(1) - 14, R);               // right: the ground
+  blob(0, y(6) + 26, DW, y(5) - y(6) - 52, 0, true); }              // the storey that was not read: no colour at all
+marks.push({head: '295 CHATS', body: 'I scanned the titles of 295 chats from 2023–2026 and read several conversations. I didn’t read every message, so this is a pattern-based impression.', x: 1196, y: 150, cost: 120, group: 99});
+GROUP = -1;
+
 // ---------- 0. the site: grid, contours and spot levels, trees, water, planter ----------
 for (const x of [0, PX]) { line([x, -20], [x, 46], CL); bubble(x, -21.9); }
 for (const y of [0, PY]) { line([-20, y], [56, y], CL); bubble(-21.9, y); }
 for (let c = 0; c < 7; c++) { const o = []; for (let x = -110; x <= 120; x += 2) o.push([x + c * 6, x * -.55 + c * 15 - 20 + 5 * Math.sin(x * .07 + c * 1.3)]); add(o, {w: .6, a: .3}); }
 for (const [x, y] of [[-14, 12], [46, 8], [-40, 48], [60, 40], [20, 44], [-52, 20]]) { line([x - .9, y], [x + .9, y], THIN); line([x, y - .9], [x, y + .9], THIN); }
-treeSym(-14, 2, 4.4, 14); treeSym(48, 22, 3.6, 10); treeSym(-46, 38, 3, 8); treeSym(66, 4, 2.8, 7); treeSym(-8, 42, 2.4, 6);
+treeSym(-14, 2, 4.4, 14); treeSym(48, 22, 3.6, 10); treeSym(66, 4, 2.8, 7);
 // fishing: water, drawn with a water hatch, and a section line cut through it
 add(ring(POND.x, POND.y, POND.rx, POND.ry, 0, 60, .04, 1)); add(ring(POND.x, POND.y, POND.rx + .8, POND.ry + .8, 0, 60, .04, 1), THIN);
 for (let j = -3; j <= 3; j++) { const y = POND.y + j * 1.15, w = POND.rx * Math.sqrt(Math.max(0, 1 - (j * 1.15 / POND.ry) ** 2)) - 1; for (let x = POND.x - w + (j % 2 ? .8 : 0); x < POND.x + w - 1.2; x += 3.1) line([x, y], [x + 1.7, y], {w: .6, a: .55}); }
@@ -129,11 +146,12 @@ line([POND.x - 12, POND.y], [POND.x + 12, POND.y], {w: 1.4, dash: [16, 4, 3, 4]}
 for (const sx of [-1, 1]) { const x = POND.x + sx * 13.8; add(ring(x, POND.y, 1.8, 1.8, 0, 24)); fill([[x - 1.8, POND.y], [x + 1.8, POND.y], [x, POND.y - 3]], '#000', 1); }
 // gardening: a planter with shrubs
 wallSeg(42, 32, 53, 36.5, 0, 1.3, false); for (const [x, y, r] of [[44.2, 34.2, 1.3], [47.5, 34, 1.5], [50.8, 34.4, 1.2]]) shrub(x, y, r, 1.3);
-callout([POND.x - 3, POND.y - 2], ['FISHING'], -120, -44); callout([47.5, 34.2, 1.3], ['GARDENING'], 80, -26); callout([-14, 2, 14], ['ECOLOGY', 'SUSTAINABILITY'], -80, -30);
+note([POND.x - 5, POND.y], 'FISHING', -110, 30); note([47.5, 34.2, 1.3], 'GARDENING', 90, 30);
+marks.push({head: 'THE PLACE-CENTERED MAKER', body: 'Someone who notices how spaces, objects, and systems shape people’s feelings and daily lives, then tries to make them more meaningful, useful, and connected to their surroundings.', x: COL.R, y: levelY(-2.75), cost: 120, group: -1});
 // dimension strings, north arrow, graphic scale
 line([0, 32], [PX, 32]); for (const x of [0, PX]) { line([x, PY + 1.5], [x, 33.6], THIN); tick(x, 32); }
 line([42, 0], [42, PY]); for (const y of [0, PY]) { line([PX + 1.5, y], [43.6, y], THIN); tick(42, y); }
-add(ring(70, 30, 3.6, 3.6, 0, 36)); fill([[70, 26.4], [71.7, 32.4], [70, 31.2], [68.3, 32.4]], '#000', 1); line([70, 25], [70, 35], THIN);
+add(ring(62, 46, 3.6, 3.6, 0, 36)); fill([[62, 42.4], [63.7, 48.4], [62, 47.2], [60.3, 48.4]], '#000', 1); line([62, 41], [62, 51], THIN);
 for (let i = 0; i < 4; i++) { if (i % 2 == 0) fill(rect(6 + i * 6, 48, 12 + i * 6, 49.2), '#000', 1); add(rect(6 + i * 6, 48, 12 + i * 6, 49.2)); }
 
 // ---------- level 0. COMMUNITIES: the open ground floor, a door, a round table with seats ----------
@@ -141,7 +159,7 @@ level(0); storey(false);
 wallSeg(0, -T, PX, 0); wallSeg(-T, -T, 0, 9); wallSeg(-T, 15, 0, PY); line([0, 9], [6, 9]); add(arc(0, 9, 6, 0, Math.PI / 2), THIN);
 fill(ring(15, 13, 3.2, 3.2, 2.5, 32), ACCENT.justice, .7); lathe(15, 13, [[3.2, 2.3], [3.2, 2.5]]); line([15, 13, 0], [15, 13, 2.3], THIN);
 for (let i = 0; i < 7; i++) { const a = i / 7 * Math.PI * 2 + .3, x = 15 + Math.cos(a) * 4.9, y = 13 + Math.sin(a) * 4.9; add(ring(x, y, .9, .9, 0, 16), THIN); add(ring(x, y, .9, .9, 1.6, 16)); }
-callout([15, 13, 2.5], ['COMMUNITY', 'ENVIRONMENTAL JUSTICE'], null, 6);
+callout([15, 13, 2.5], 'COMMUNITY', 'Environmental justice and how communities experience change. A person’s sense of belonging.', 'L', 10);
 
 // ---------- level 1. DESIGN: a drafting table with a sheet and parallel bar, a stool, a plan chest ----------
 level(1); storey();
@@ -151,7 +169,7 @@ add(rect(10, 9, 19, 14, 3)); add(rect(11.2, 10, 17.8, 13, 3), THIN); line([14.5,
 line([8.6, 14.4, 3], [21.4, 14.4, 3]); line([8.6, 14.1, 3], [21.4, 14.1, 3], THIN);
 lathe(25, 18, [[1.05, 1.9], [1.05, 2.1]]); line([25, 18, 0], [25, 18, 1.9], THIN); add(ring(25, 18, 1.05, 1.05, 0, 20), THIN);
 wallSeg(3, 1, 17, 3.6, 0, 2.6, false); for (const z of [.65, 1.3, 1.95]) line([3, 3.6, z], [17, 3.6, z], THIN);
-callout([20, 12, 3], ['INTERIOR · ARCHITECTURE', 'LANDSCAPE · PRODUCT DESIGN'], null, -4);
+callout([20, 12, 3], 'DESIGN', 'Interior, architectural, landscape, and product design. A design student or emerging designer.', 'R', -84);
 
 // ---------- level 2. HISTORY, HERITAGE: a colonnade (cut columns, centre lines, beam) and an arch ----------
 level(2); storey();
@@ -162,7 +180,7 @@ add(rect(4.6, 14.9, 25.4, 17.1, 9)); add(rect(4.6, 14.9, 25.4, 17.1, 10)); for (
   for (const [x, y] of [[gx, gy - 4.5], [gx + T, gy - 4.5], [gx + T, gy + 4.5], [gx, gy + 4.5]]) line([x, y, 0], [x, y, 8.4]);
   add(face(gx)); add(face(gx + T), THIN);
   line([gx, gy, 0], [gx, gy, 9.6], CL); line([gx, gy - half - 1, spring], [gx, gy + half + 1, spring], CL); line([gx, gy, spring], [gx, gy + half * .707, spring + half * .707], THIN); }
-callout([24, 16, 6], ['ART · DESIGN HISTORY', 'CULTURAL HERITAGE'], null, -8);
+callout([24, 16, 6], 'HISTORY', 'Art, design history, cultural heritage, and provenance. Memory, identity, and lived experience.', 'R', -92);
 
 // ---------- level 3. ECOLOGY, PLANNING: a block model of a neighbourhood with its shared green ----------
 level(3); storey();
@@ -171,7 +189,7 @@ add(rect(9, 7, 25, 19, 0)); add(rect(9, 7, 25, 19, .5), HEAVY); for (const [x, y
   for (let gy = 0; gy < 3; gy++) for (let gx = 0; gx < 4; gx++) { const x = 10.2 + gx * 3.6, y = 8.2 + gy * 3.6, h = hts[i++];
     if (!h) { fill(rect(x, y, x + 2.6, y + 2.6, .5), ACCENT.ecology, .9); add(rect(x, y, x + 2.6, y + 2.6, .5)); continue; }
     add(rect(x, y, x + 2.6, y + 2.6, .5), THIN); add(rect(x, y, x + 2.6, y + 2.6, .5 + h)); for (const [a, b] of [[x,y],[x+2.6,y],[x+2.6,y+2.6],[x,y+2.6]]) line([a, b, .5], [a, b, .5 + h], THIN); } }
-callout([22, 13, 4], ['URBAN PLANNING'], null, -10);
+callout([13, 12, 4], 'PLANNING', 'Sustainability, regenerative design, ecology, and urban planning. The feel of a room, a neighborhood.', 'L', 10);
 
 // ---------- level 4. MARINE BIOLOGY: a glass tank with jellyfish, fish and weed ----------
 level(4); storey();
@@ -188,7 +206,7 @@ level(4); storey();
   for (const f of [jelly(10, 10, 5.2, 2.2, 0), jelly(19, 15, 4.6, 1.6, 2), jelly(21.5, 9, 5.6, 1.1, 4)]) add(f(0), KNOWN, {live: f});
   for (const f of [fish(13, 2.4, 0, .22), fish(16.5, 3.4, 2.2, .17), fish(11, 5.8, 4, .26)]) add(f(0), THIN, {live: f});
   for (const [x, y, h] of [[7, 16, 3.4], [8, 15.4, 2.4], [23, 12, 2.8]]) { const weed = t => { const o = []; for (let i = 0; i <= 10; i++) o.push([x + Math.sin(i * .7 + t * .9 + x) * .35 * i / 5, y, i / 10 * h]); return o; }; add(weed(0), THIN, {live: weed}); } }
-callout([25, 12, 5], ['MARINE BIOLOGY'], null, -6);
+callout([9, 12, 5], 'MARINE BIOLOGY', '', 'L', -30);
 
 // ---------- level 5. NOT READ: an empty storey, only its corners ----------
 level(5);
@@ -196,11 +214,11 @@ level(5);
   for (const [x, dx] of [[0, 1], [PX, -1]]) for (const [y, dy] of [[0, 1], [PY, -1]]) for (const [z, dz] of [[0, 1], [z1, -1]]) {
     const st = z ? KNOWN : HEAVY; line([x + dx * g, y, z], [x, y, z], st); line([x, y, z], [x, y + dy * g, z], st); line([x, y, z], [x, y, z + dz * g * .7], KNOWN); }
   line([0, 0], [PX, PY], {w: .6, a: .3}); line([PX, 0], [0, PY], {w: .6, a: .3}); }
-callout([17, 12, 3], ['NOT READ'], null, -6);
+callout([17, 12, 4], 'NOT READ', 'I’ve left out family details.', 'R', 0);
 
 // ---------- level 6. SPATIAL COMPUTING, IMMERSIVE MEDIA, AUDIO: a perspective set-up inside rings of sound ----------
 level(6); storey();
-for (let i = 0; i < 7; i++) add(ring(SP.x, SP.y, 1.5 + i * 1.6), {w: 1}, {col: ACCENT.spatial, live: t => ring(SP.x, SP.y, 1.5 + (i * 1.6 + t * .6) % 11.2), fade: t => 1 - ((i * 1.6 + t * .6) % 11.2) / 11.2 * Math.min(1, t / 5) * .85});
+for (let i = 0; i < 7; i++) add(ring(SP.x, SP.y, 1.5 + i * 1.6), {w: 1.1}, {col: ACCENT.spatial, live: t => ring(SP.x, SP.y, 1.5 + (i * 1.6 + t * .6) % 11.2), fade: t => 1 - ((i * 1.6 + t * .6) % 11.2) / 11.2 * Math.min(1, t / 5) * .85});
 add(ring(SP.x, SP.y, .7, .7, 0, 16)); line([SP.x - 1.3, SP.y], [SP.x + 1.3, SP.y]); line([SP.x, SP.y - 1.3], [SP.x, SP.y + 1.3]);
 line([SP.x, SP.y + 4], [SP.x, PP - 4], CL);
 for (const dx of [-7, 7]) line([SP.x, SP.y], [SP.x + dx * 1.4, SP.y - (SP.y - PP) * 1.4], THIN);
@@ -208,7 +226,7 @@ add(closed([[SP.x - 8, PP, 0], [SP.x + 8, PP, 0], [SP.x + 8, PP, 8], [SP.x - 8, 
 line([SP.x - 8, PP, 4], [SP.x + 8, PP, 4], CL); line([SP.x, PP, 0], [SP.x, PP, 8], CL);
 for (const [x, z] of [[-8, 0], [8, 0], [8, 8], [-8, 8]]) line([SP.x + x, PP, z], [SP.x, PP, 4], {w: .6, a: .4});
 for (const dx of [-11, 11]) { const x = SP.x + dx, y = SP.y + 3; line([x, y, 0], [x, y, 4.4], THIN); wallSeg(x - .8, y - .8, x + .8, y + .8, 4.4, 6.2, false); add(ring(x, y, 1.1, 1.1, 0, 16), THIN); }
-callout([SP.x + 4, SP.y - 3, 0], ['SPATIAL COMPUTING', 'IMMERSIVE MEDIA · SPATIAL AUDIO'], null, -14);
+callout([SP.x + 4, SP.y - 3, 0], 'SPATIAL MEDIA', 'Spatial computing, immersive media, and spatial audio.', 'R', -30);
 
 // ---------- level 7. WRITING: a desk with a ruled sheet, a seat, a bookshelf ----------
 level(7); storey();
@@ -217,7 +235,7 @@ fill(rect(10, 11.2, 16, 15.4, 2.9), ACCENT.writing, .9); add(rect(10, 11.2, 16, 
 for (let i = 0; i < 5; i++) { const y = 11.8 + i * .75; line([10.6, y, 2.9], [15.4, y, 2.9], {w: .6}, {col: '#fff'}); line([10.6, y + .28, 2.9], [15.4 - (i % 3) * 1.1, y + .28, 2.9], {w: .6}, {col: '#fff'}); }
 add(rect(21, 12, 23.6, 14.6, 0), THIN); add(rect(21, 12, 23.6, 14.6, 1.7)); for (const [x, y] of [[21,12],[23.6,12],[23.6,14.6],[21,14.6]]) line([x, y, 0], [x, y, 1.7], THIN);
 wallSeg(2, .3, 20, 2.3, 0, 7.6, false); for (const z of [1.3, 2.6, 3.9, 5.2, 6.5]) line([2, 2.3, z], [20, 2.3, z], THIN); for (let i = 0; i < 16; i++) for (const z of [2.6, 3.9, 5.2]) line([2.6 + i * 1.1, 2.3, z], [2.6 + i * 1.1, 2.3, z + 1.1 - ((i + z * 10) % 3) * .2], THIN);
-callout([15, 13, 2.9], ['WRITING', 'VISUAL STORYTELLING'], null, -10);
+callout([11, 13, 2.9], 'WRITING', 'Reflective and visual, using familiar images and metaphors to make academic ideas feel human.', 'L', 0);
 
 // ---------- level 8. the roof: photography (a view marker with its cone of view), a mast, the lifted roof frame ----------
 level(8);
@@ -227,19 +245,21 @@ add(ring(10, 15, 1.8, 1.8, 0, 24)); fill([[11.2, 13.8], [8.6, 13.4], [10.4, 11.6
 line([29.5, 3.5, 0], [29.5, 3.5, 22]); line([29.5, 3.5, 0], [29.5, 3.5, 30], CL); for (const z of [14, 18, 22]) line([28, 3.5, z], [31, 3.5, z], THIN);
 { const z = 6, st = {w: .7, a: .55}; add(rect(-2, -2, PX + 2, PY + 2, z), {w: 1, a: .8}); for (let x = 4; x < PX; x += 6) line([x, -2, z], [x, PY + 2, z], st);
   for (const [x, y] of [[-2, PY + 2], [PX + 2, PY + 2], [PX + 2, -2]]) line([x, y, 0], [x, y, z], {w: .7, a: .55, dash: [5, 5]}); }
-callout([10, 15, 0], ['PHOTOGRAPHY'], null, -30);
+callout([10, 15, 0], 'PHOTOGRAPHY', 'A topic explored, not assumed to be a hobby.', 'L', -60);
 
 // ---------- timing: marks are drafted one after another ----------
+marks.forEach((m, i) => { m.i = i; }); marks.sort((a, b) => (b.group - a.group) || (a.i - b.i));
 { let total = 0; for (const m of marks) total += m.cost; let t = 0; for (const m of marks) { m.t0 = t / total * DRAW_SECONDS; t += m.cost; m.t1 = t / total * DRAW_SECONDS; } }
 
 // ---------- drawing ----------
 const cv = document.getElementById('place'), ctx = cv.getContext('2d');
 let W = 0, H = 0, dpr = 1, S = 1, TX = 0, TY = 0, cache = null, pointer = null;
+const stage = document.getElementById('stage');
 function resize() {
-  dpr = Math.min(window.devicePixelRatio || 1, 2); W = cv.clientWidth; H = cv.clientHeight;
+  W = stage.clientWidth; S = W / DW; H = Math.round(DH * S); TX = 0; TY = 0;
+  stage.style.height = H + 'px';                   // the page is taller than the window and scrolls
+  dpr = Math.min(window.devicePixelRatio || 1, 2, Math.sqrt(14e6 / (W * H)));
   cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr);
-  if (W / H > 1.15) { S = Math.max(W / 1600, H / 900); TX = (W - 1600 * S) / 2; TY = (H - 900 * S) / 2; }   // landscape: fill the window
-  else { S = Math.min(W / 760, H / 900); TX = W / 2 - 985 * S; TY = H / 2 - 450 * S; }                                        // upright screens: fit the place across
   cache = null;
 }
 function path(c, p, cum, len, f) {
@@ -252,10 +272,24 @@ function path(c, p, cum, len, f) {
   return p[p.length - 1];
 }
 function drawMark(c, m, f) {
-  if (m.text) {                                    // a label
-    c.globalAlpha = f; c.fillStyle = '#000'; c.font = '600 11.5px "Inter Tight", "Helvetica Neue", Arial, sans-serif'; c.textAlign = m.align; c.textBaseline = 'middle';
-    if ('letterSpacing' in c) c.letterSpacing = '1.4px';
-    m.text.forEach((t, i) => c.fillText(t, m.x, m.y + (i - (m.text.length - 1) / 2) * 15)); return null;
+  if (m.blob) {                                    // the colour
+    const [x, y, w, h, r] = m.blob; c.globalAlpha = f; c.fillStyle = COLOUR; c.globalCompositeOperation = m.cut ? 'destination-out' : 'source-over';
+    c.beginPath(); c.roundRect(x, y, w, h, r); c.fill(); c.globalCompositeOperation = 'source-over'; return null;
+  }
+  if (m.note) {                                    // a small label
+    c.globalAlpha = f; c.fillStyle = '#000'; c.font = '600 12px "Inter Tight", "Helvetica Neue", Arial, sans-serif'; c.textAlign = m.align; c.textBaseline = 'middle';
+    if ('letterSpacing' in c) c.letterSpacing = '1.4px'; c.fillText(m.note, m.x, m.y); return null;
+  }
+  if (m.head) {                                    // a heading with a few lines of text under it
+    c.globalAlpha = f; c.fillStyle = '#000'; c.textAlign = 'left'; c.textBaseline = 'middle';
+    if ('letterSpacing' in c) c.letterSpacing = '.5px';
+    c.font = '600 30px "Big Shoulders Display", "Arial Narrow", sans-serif'; c.fillText(m.head, m.x, m.y);
+    if (!m.body) return null;
+    if ('letterSpacing' in c) c.letterSpacing = '0px';
+    c.font = '400 14px "Inter Tight", "Helvetica Neue", Arial, sans-serif';
+    const rows = []; let row = '';
+    for (const word of m.body.split(' ')) { const next = row ? row + ' ' + word : word; if (c.measureText(next).width > COL.width && row) { rows.push(row); row = word; } else row = next; }
+    rows.push(row); rows.forEach((r, i) => c.fillText(r, m.x, m.y + 30 + i * 19)); return null;
   }
   if (m.fill) { c.globalAlpha = m.fa * f; c.fillStyle = m.fill; path(c, m.p, m.cum, m.len, 1); c.fill(); return null; }
   c.globalAlpha = m.a; c.strokeStyle = m.col; c.lineWidth = m.w * Math.max(1, .85 / S); c.setLineDash(m.dash || []);
@@ -291,8 +325,8 @@ const still = /[?&]still/.test(location.search) || matchMedia('(prefers-reduced-
 let start = null;
 function frame(now) { if (start === null) start = now; render(still ? DRAW_SECONDS + (now - start) / 1000 * 0 : (now - start) / 1000); if (!still) requestAnimationFrame(frame); }
 window.renderAt = t => { resize(); render(t); };   // for captures: draws the page as it is t seconds in
-addEventListener('resize', () => { resize(); if (still) render(DRAW_SECONDS); });
-cv.addEventListener('pointermove', e => { pointer = [e.clientX, e.clientY]; });
+addEventListener('resize', () => { if (stage.clientWidth !== W) { resize(); if (still) render(DRAW_SECONDS); } });
+cv.addEventListener('pointermove', e => { pointer = [e.offsetX, e.offsetY]; });
 cv.addEventListener('pointerleave', () => { pointer = null; });
 resize(); requestAnimationFrame(frame);
 if (document.fonts) document.fonts.ready.then(() => { cache = null; if (still) render(DRAW_SECONDS); });   // redraw the labels once the typeface has loaded
