@@ -3,68 +3,42 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>TWang Portfolio</title>
-<meta name="description" content="TWang Portfolio: work for GMDP-549A-01, GMDP-548A-01 and GMDP-504-01.">
+<title>TWang Work Archive</title>
+<meta name="description" content="TWang Work Archive: Tiansheng Wang's course work at ArtCenter College of Design. ACCD 2026 Fall: GMDP-549A-01, GMDP-548A-01 and GMDP-504-01.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@300;600&family=Inter+Tight:wght@400;600&display=swap" rel="stylesheet">
-<style>
-/* Placeholder landing page: one card per project, in the posters' language (aluminum, black, hairlines). */
-*{box-sizing:border-box}
-html,body{margin:0;min-height:100%}
-html{overflow-x:clip}
-body{color:#000;font:400 16px/1.4 "Inter Tight","Helvetica Neue",Arial,sans-serif;padding:clamp(24px,4vw,64px);min-height:100vh;
- background:repeating-linear-gradient(90deg,rgba(255,255,255,.55) 0 1px,transparent 1px 3px,rgba(0,0,0,.022) 3px 4px,transparent 4px 7px),linear-gradient(115deg,#fff,#e9ebed 30%,#fff 50%,#e2e4e6 72%,#fafbfb) #eceef0}
-.course-h{margin:0;font:600 clamp(44px,7.4vw,200px)/.88 "Big Shoulders Display","Arial Narrow",sans-serif;letter-spacing:.005em;text-transform:uppercase}
-.bar{height:clamp(2.5px,.16vw,4px);background:#000;margin:clamp(14px,1.6vw,40px) 0 clamp(28px,3vw,80px)}
-/* The jellyfish fill the whole window behind the page. js/jellyfish.js draws them live. */
-/* Sized to the whole window (100vw), so a scrollbar appearing does not resize or shift the drawing. */
-#jellies{position:fixed;inset:0;width:100vw;height:100vh;display:block;z-index:-1;pointer-events:none}
-body>canvas[aria-hidden]{width:100vw!important;height:100vh!important}
-.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,340px),1fr));gap:clamp(24px,3vw,48px) clamp(20px,2.4vw,40px)}
-.card{display:block;color:#000;text-decoration:none}
-.thumb{display:block;aspect-ratio:16/9;width:100%;overflow:hidden;border:1px solid rgba(0,0,0,.3);background:rgba(255,255,255,.25)}
-.thumb img{display:block;width:100%;height:100%;object-fit:cover;transition:transform .6s cubic-bezier(.2,.7,.2,1)}
-.cap{display:flex;align-items:baseline;gap:clamp(14px,1vw,24px);padding-top:clamp(12px,1vw,24px);font:600 clamp(11px,.78vw,18px)/1 "Inter Tight",sans-serif;letter-spacing:.12em;text-transform:uppercase}
-.cap b{font:300 clamp(40px,3vw,76px)/.8 "Big Shoulders Display","Arial Narrow",sans-serif;letter-spacing:0}
-a.card:hover .thumb,a.card:focus-visible .thumb{border-color:#000}
-a.card:hover img,a.card:focus-visible img{transform:scale(1.03)}
-a.card:focus-visible{outline:0}
-.card.empty{color:rgba(0,0,0,.28)}
-.card.empty .thumb{border-style:dashed;background:none}
-.course+.course{margin-top:clamp(56px,8vw,120px)}
-.sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
-/* Wide screens: exactly three cards across, edge to edge; the titles scale with them. */
-@media (min-width:900px){.grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
-@media (prefers-reduced-motion:reduce){.thumb img{transition:none}}
-</style>
+<link rel="stylesheet" href="css/archive.css?v=1">
 </head>
 <body>
-<h1 class="sr-only">TWang Portfolio</h1>
 <canvas id="jellies" role="img" aria-label="A jellyfish drawn as a moving technical drafting: a pleated bell seen from below with its frilled oral arms hanging as one column and loose tentacles around it. Behind it, very faintly, more jellyfish drift, the largest arching across the whole page and off its edges."></canvas>
+<header class="top"><h1 class="crumb">TWang Work Archive</h1></header>
 <main>
-<section class="course" aria-labelledby="c549">
- <h2 class="course-h" id="c549">GMDP-549A-01</h2>
+<section class="term" aria-labelledby="t-accd-2026-fall">
+<h2 class="term-h" id="t-accd-2026-fall"><a href="accd-2026-fall/">ACCD 2026 Fall</a></h2>
+<section class="course" aria-labelledby="gmdp-549a-01">
+ <h3 class="course-h" id="gmdp-549a-01"><a href="accd-2026-fall/gmdp-549a-01/">GMDP-549A-01</a></h3>
  <div class="bar"></div>
  <div class="grid">
- <a class="card" href="project-1/"><span class="thumb"><img style="object-position:0 50%" src="thumbs/project-1.jpg" alt="Castaic Lake motion poster" width="1280" height="720"></span><span class="cap"><b>01</b>Project 1</span></a>
- <a class="card" href="project-2/"><span class="thumb"><img src="thumbs/project-2.jpg" alt="Portrait: a tower drawn in drafting linework, one subject on each floor" width="1280" height="720"></span><span class="cap"><b>02</b>Project 2</span></a>
- <a class="card" href="project-3/"><span class="thumb"><img src="thumbs/project-3.jpg" alt="Index / Instruction poster" width="1280" height="720"></span><span class="cap"><b>03</b>Project 3</span></a>
+ <a class="card" href="accd-2026-fall/gmdp-549a-01/castaic-lake/"><span class="thumb"><img style="object-position:0 50%" src="accd-2026-fall/gmdp-549a-01/castaic-lake/thumb.jpg" alt="Castaic Lake motion poster" width="1280" height="720"></span><span class="cap"><b>01</b>Castaic Lake</span></a>
+ <a class="card" href="accd-2026-fall/gmdp-549a-01/portrait-in-the-cyber-space/"><span class="thumb"><img src="accd-2026-fall/gmdp-549a-01/portrait-in-the-cyber-space/thumb.jpg" alt="Portrait: a tower drawn in drafting linework, one subject on each floor" width="1280" height="720"></span><span class="cap"><b>02</b>Portrait in the Cyber Space</span></a>
+ <a class="card" href="accd-2026-fall/gmdp-549a-01/index-instruction/"><span class="thumb"><img src="accd-2026-fall/gmdp-549a-01/index-instruction/thumb.jpg" alt="Index / Instruction poster" width="1280" height="720"></span><span class="cap"><b>03</b>Index / Instruction</span></a>
  </div>
 </section>
-<section class="course" aria-labelledby="c548">
- <h2 class="course-h" id="c548">GMDP-548A-01</h2>
+<section class="course" aria-labelledby="gmdp-548a-01">
+ <h3 class="course-h" id="gmdp-548a-01"><a href="accd-2026-fall/gmdp-548a-01/">GMDP-548A-01</a></h3>
  <div class="bar"></div>
  <div class="grid">
-  <a class="card" href="take-me-to-a-space/"><span class="thumb"><img src="thumbs/take-me-to-a-space.jpg" alt="Take Me To A Space: a lab stand holding pieces of Big Bear Lake, throwing a ring-shaped shadow on the wall" width="1280" height="720"></span><span class="cap"><b>01</b>Take Me To A Space</span></a>
+ <a class="card" href="accd-2026-fall/gmdp-548a-01/take-me-to-a-space/"><span class="thumb"><img src="accd-2026-fall/gmdp-548a-01/take-me-to-a-space/thumb.jpg" alt="Take Me To A Space: a lab stand holding pieces of Big Bear Lake, throwing a ring-shaped shadow on the wall" width="1280" height="720"></span><span class="cap"><b>01</b>Take Me To A Space</span></a>
  </div>
 </section>
-<section class="course" aria-labelledby="c504">
- <h2 class="course-h" id="c504">GMDP-504-01</h2>
+<section class="course" aria-labelledby="gmdp-504-01">
+ <h3 class="course-h" id="gmdp-504-01"><a href="accd-2026-fall/gmdp-504-01/">GMDP-504-01</a></h3>
  <div class="bar"></div>
  <div class="grid">
-  <a class="card" href="gmdp-504/"><span class="thumb"><img src="thumbs/gmdp-504.jpg" alt="Exploded drawing of the Hasselblad 907X, CFV 100C and 500C/M" width="1280" height="720"></span><span class="cap"><b>01</b>Research paper</span></a>
+ <a class="card" href="accd-2026-fall/gmdp-504-01/politics-of-photographic-heritage/"><span class="thumb"><img src="accd-2026-fall/gmdp-504-01/politics-of-photographic-heritage/thumb.jpg" alt="Exploded drawing of the Hasselblad 907X, CFV 100C and 500C/M" width="1280" height="720"></span><span class="cap"><b>01</b>The Politics of Photographic Heritage</span></a>
  </div>
+</section>
 </section>
 </main>
 <script src="js/jellyfish.js?v=23"></script>
