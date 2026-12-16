@@ -10,6 +10,7 @@ Archive of course work: GMDP-549A-01, GMDP-548A-01 and GMDP-504-01. Live site: h
 | `project-3/` | GMDP-549A-01.26FA Project 3: INDEX / INSTRUCTION poster (P3 Drawing Systems) | https://twangd.github.io/GMDP-549A-01.26FA/project-3/ |
 | `take-me-to-a-space/` | GMDP-548A-01 Dev Studio 3: Take Me To A Space, a table installation about Big Bear Lake (statement, process, photos in `img/`, video `img/shadow.mp4`) | https://twangd.github.io/TWang-Portfolio/take-me-to-a-space/ |
 | `gmdp-504/` | GMDP-504-01 research paper (Hasselblad 907X & CFV 100C): the paper built as an HTML page (`index.html`, figures in `img/`), with a Download PDF link to `Hasselblad_Paper.pdf` | https://twangd.github.io/GMDP-549A-01.26FA/gmdp-504/ |
+| `css/credit.css` | The credit line on every project page ("Tiansheng Wang · ArtCenter College of Design · 2026"): in the footer on scrolling pages, pinned to a corner on the full-screen posters | |
 | `js/jellyfish.js` | Draws and animates the landing page's jellyfish live behind the page, as technical-drafting linework: one main jellyfish (`FRONT`) with drafting marks, and faint ones behind it (`GHOSTS`); those two tables at the top set where each sits, how big, which way it points and how strong its ink is | |
 | `tools/` | Scripts that generated Project 3's graphics | |
 

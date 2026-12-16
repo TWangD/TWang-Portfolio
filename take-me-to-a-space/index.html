@@ -7,100 +7,90 @@
 <meta name="description" content="Take Me To A Space: Big Bear Lake brought back in pieces and set on a lab stand. Two lamps turn it back into the lake, as a shadow on the wall.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@300;600&family=Inter+Tight:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@300;600&family=Inter+Tight:wght@400;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../css/credit.css">
 <style>
 /* GMDP-548A-01 Take Me To A Space, in the landing page's language:
-   Big Shoulders Display for titles and numbers, Inter Tight for text, aluminum background, black hairlines. */
+   Big Shoulders Display for titles and numbers, Inter Tight for text, aluminum background, black hairlines.
+   Layout: title and details side by side, the video full width, then the photos on a six-column grid
+   (portraits take two columns, landscapes three, so every row is full). */
 *{box-sizing:border-box}
 html{overflow-x:clip}
 html,body{margin:0;min-height:100%}
-body{color:#000;font:400 18px/1.6 "Inter Tight","Helvetica Neue",Arial,sans-serif;padding:clamp(16px,4vw,64px);min-height:100vh;
+body{color:#000;font:400 16px/1.5 "Inter Tight","Helvetica Neue",Arial,sans-serif;padding:clamp(16px,4vw,64px);min-height:100vh;
  background:repeating-linear-gradient(90deg,rgba(255,255,255,.55) 0 1px,transparent 1px 3px,rgba(0,0,0,.022) 3px 4px,transparent 4px 7px),linear-gradient(115deg,#fff,#e9ebed 30%,#fff 50%,#e2e4e6 72%,#fafbfb) #eceef0;background-attachment:fixed}
 a{color:#000}
 img,video{display:block;width:100%;height:auto}
 .label{font:600 11px/1.3 "Inter Tight",sans-serif;letter-spacing:.12em;text-transform:uppercase}
 .back{text-decoration:none}
 .back:hover{text-decoration:underline}
-.kicker{margin:clamp(20px,3vw,40px) 0 12px}
-h1{margin:clamp(20px,3vw,40px) 0 0;font:600 clamp(48px,8vw,150px)/.88 "Big Shoulders Display","Arial Narrow",sans-serif;text-transform:uppercase}
-.bar{height:2.5px;background:#000;margin:clamp(14px,1.6vw,22px) 0 clamp(20px,2.4vw,32px)}
-.pitch{margin:0;max-width:34ch;font:400 clamp(20px,2vw,28px)/1.3 "Inter Tight",sans-serif}
-.hero{margin:clamp(32px,4vw,64px) 0 0;display:grid;grid-template-columns:minmax(0,3fr) minmax(0,2fr);gap:clamp(12px,1.4vw,24px)}
-.hero figure:first-child{grid-row:span 2}
-figure{margin:0}
-figure img,figure video{border:1px solid rgba(0,0,0,.3);background:#111}
-.hero figure img{height:100%;object-fit:cover}
-figcaption{margin-top:8px;font-size:13px;line-height:1.4;color:#222}
-h2{display:flex;align-items:baseline;gap:16px;margin:0 0 20px;padding-bottom:12px;border-bottom:1px solid #000;font:600 clamp(28px,3.2vw,44px)/.95 "Big Shoulders Display","Arial Narrow",sans-serif;text-transform:uppercase}
-h2 .no{font-weight:300;font-size:1.1em}
-section{margin-top:clamp(56px,7vw,104px)}
-.cols{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(28px,4vw,64px);align-items:start}
-p{margin:0 0 1em;max-width:62ch}
+
+header{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:clamp(24px,4vw,72px);align-items:end;margin-top:clamp(20px,3vw,40px)}
+h1{margin:0;font:600 clamp(52px,8.6vw,170px)/.86 "Big Shoulders Display","Arial Narrow",sans-serif;text-transform:uppercase}
 dl{margin:0;border-top:1px solid #000}
-dl div{display:grid;grid-template-columns:9em minmax(0,1fr);gap:16px;padding:10px 0;border-bottom:1px solid rgba(0,0,0,.18);font-size:15px;line-height:1.45}
-dt{font:600 11px/1.9 "Inter Tight",sans-serif;letter-spacing:.12em;text-transform:uppercase}
+dl div{display:grid;grid-template-columns:7.5em minmax(0,1fr);gap:12px;padding:8px 0;border-bottom:1px solid rgba(0,0,0,.18);font-size:14px;line-height:1.4}
+dt{font:600 11px/1.8 "Inter Tight",sans-serif;letter-spacing:.12em;text-transform:uppercase}
 dd{margin:0}
-ol.steps{list-style:none;margin:0;padding:0;border-top:1px solid #000}
-ol.steps li{display:grid;grid-template-columns:3em minmax(0,1fr);gap:12px;padding:12px 0;border-bottom:1px solid rgba(0,0,0,.18);font-size:15px;line-height:1.5}
-ol.steps b{font:300 26px/1 "Big Shoulders Display",sans-serif}
-ol.steps em{font-style:normal;font-weight:600}
-.gallery{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:clamp(12px,1.4vw,24px)}
-.gallery img{aspect-ratio:3/4;object-fit:cover}
-footer{margin-top:clamp(56px,7vw,96px);padding-top:16px;border-top:2.5px solid #000;display:flex;flex-wrap:wrap;gap:12px 32px;justify-content:space-between}
+.bar{height:2.5px;background:#000;margin:clamp(20px,2.4vw,36px) 0}
+
+.film{margin:0}
+.film video,.film img{aspect-ratio:16/9;object-fit:cover;border:1px solid rgba(0,0,0,.3);background:#111}
+.vposter{display:none}
+
+.grid{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:clamp(12px,1.4vw,24px);margin-top:clamp(20px,2vw,32px)}
+.grid figure{margin:0;grid-column:span 2}
+.grid figure.l{grid-column:span 3}
+.grid img{aspect-ratio:3/4;object-fit:cover;border:1px solid rgba(0,0,0,.3);background:#111}
+.grid figure.l img{aspect-ratio:4/3}
+figcaption{padding-top:8px;font:300 22px/1 "Big Shoulders Display","Arial Narrow",sans-serif}
+
+footer{margin-top:clamp(48px,6vw,88px);padding-top:16px;border-top:2.5px solid #000;display:flex;flex-wrap:wrap;gap:12px 32px;justify-content:space-between;align-items:center}
+
 @media (max-width:800px){
- .hero,.cols{grid-template-columns:1fr}
- .hero figure:first-child{grid-row:auto}
- .gallery{grid-template-columns:1fr 1fr}
- dl div{grid-template-columns:7em minmax(0,1fr)}
+ header{grid-template-columns:1fr;align-items:start}
+ /* Phones: two even columns, every photo the same shape, so there are no gaps. */
+ .grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .grid figure,.grid figure.l{grid-column:span 1}
+ .grid figure.l img{aspect-ratio:3/4}
 }
-@media (prefers-reduced-motion:reduce){video{display:none}.vposter{display:block!important}}
+@media (prefers-reduced-motion:reduce){.film video{display:none}.vposter{display:block}}
 </style>
 </head>
 <body>
-<header>
- <a class="back label" href="../">← TWang Portfolio</a>
- <h1>Take Me To A Space</h1>
- <div class="bar"></div>
-</header>
+<a class="back label" href="../">← TWang Portfolio</a>
 
-<div class="hero">
- <figure><img src="img/hero.jpg" alt="The lab stand under two spot lamps. On the wall behind, the funnel's shadow spreads into rings, with pine needles fanning out around it." width="1350" height="1800"></figure>
- <figure><img src="img/wide.jpg" alt="The whole table in a dark room, with the large shadow on the wall above it." width="1800" height="1350"></figure>
- <figure><img src="img/detail.jpg" alt="Close-up: the beaker of lake water, the dish of beach gravel, the pine cone and the lamps." width="1350" height="1800" style="aspect-ratio:4/3;object-fit:cover;height:auto"></figure>
+<header>
+ <h1>Take Me<br>To A Space</h1>
+ <dl>
+  <div><dt>Course</dt><dd>GMDP-548A-01 Dev Studio 3, Fall 2026</dd></div>
+  <div><dt>Brief</dt><dd>A low-tech table installation</dd></div>
+  <div><dt>Place</dt><dd>Big Bear Lake, California</dd></div>
+  <div><dt>Materials</dt><dd>Lab stand and clamps, glass funnel, ball of frozen lake water, beaker of lake water, beach gravel, Jeffrey pine cone and branch, two spot lamps</dd></div>
+  <div><dt>Shown</dt><dd>December 16, 2026</dd></div>
+ </dl>
+</header>
+<div class="bar"></div>
+
+<figure class="film">
+ <video src="img/shadow.mp4" poster="img/shadow-poster.jpg" autoplay muted loop playsinline width="1280" height="720" aria-label="Video: moving around the installation as the shadow shifts on the wall."></video>
+ <img class="vposter" src="img/shadow-poster.jpg" alt="The installation and its shadow on the wall." width="1280" height="720">
+ <figcaption>01</figcaption>
+</figure>
+
+<div class="grid">
+ <figure><img src="img/hero.jpg" alt="The lab stand under two spot lamps. On the wall, the funnel's shadow spreads into rings, with pine needles fanning out around it." width="1350" height="1800"><figcaption>02</figcaption></figure>
+ <figure><img src="img/stand.jpg" alt="The funnel with the ice ball, blue clamps and pine branch." loading="lazy" width="1350" height="1800"><figcaption>03</figcaption></figure>
+ <figure><img src="img/detail.jpg" alt="Close-up: the beaker of lake water, the dish of beach gravel, the pine cone and the lamps." loading="lazy" width="1350" height="1800"><figcaption>04</figcaption></figure>
+ <figure class="l"><img src="img/wide.jpg" alt="The whole table in a dark room, with the large shadow on the wall above it." loading="lazy" width="1800" height="1350"><figcaption>05</figcaption></figure>
+ <figure class="l"><img src="img/side.jpg" alt="Side view of the table and the shadow on the wall." loading="lazy" width="1800" height="1350"><figcaption>06</figcaption></figure>
+ <figure><img src="img/room.jpg" alt="The installation seen from across a dark room, small on the table under a large shadow." loading="lazy" width="1350" height="1800"><figcaption>07</figcaption></figure>
+ <figure><img src="img/bench.jpg" alt="The table from above at an angle, with the pine cone and the lit stand." loading="lazy" width="1350" height="1800"><figcaption>08</figcaption></figure>
+ <figure><img src="img/wide2.jpg" alt="The shadow on the wall, close." loading="lazy" width="1800" height="1350" style="object-position:62% 40%"><figcaption>09</figcaption></figure>
 </div>
 
-<section aria-labelledby="s1">
- <h2 id="s1"><span class="no">01</span>Details</h2>
-  <dl>
-   <div><dt>Course</dt><dd>GMDP-548A-01 Dev Studio 3, Fall 2026</dd></div>
-   <div><dt>Brief</dt><dd>Take Me To A Space: a low-tech table installation</dd></div>
-   <div><dt>Place</dt><dd>Big Bear Lake, San Bernardino Mountains, California</dd></div>
-   <div><dt>Materials</dt><dd>Lab stand with clamps, glass funnel, ball of frozen lake water, beaker of lake water, beach gravel, Jeffrey pine cone and branch, 3D-printed plate, two spot lamps</dd></div>
-   <div><dt>Shown</dt><dd>December 16, 2026</dd></div>
-  </dl>
-</section>
-
-<section aria-labelledby="s2">
- <h2 id="s2"><span class="no">02</span>The shadow</h2>
- <figure>
-  <video src="img/shadow.mp4" poster="img/shadow-poster.jpg" autoplay muted loop playsinline width="1280" height="720" aria-label="Video: moving around the installation as the shadow shifts on the wall."></video>
-  <img class="vposter" src="img/shadow-poster.jpg" alt="The installation and its shadow on the wall." style="display:none">
- </figure>
-</section>
-
-<section aria-labelledby="s4">
- <h2 id="s4"><span class="no">03</span>Views</h2>
- <div class="gallery">
-  <figure><img src="img/stand.jpg" alt="The funnel with the ice ball, blue clamps and pine branch, lit from below." loading="lazy" width="1350" height="1800"></figure>
-  <figure><img src="img/bench.jpg" alt="The table from above at an angle, with the pine cone and the lit stand." loading="lazy" width="1350" height="1800"></figure>
-  <figure><img src="img/wide2.jpg" alt="The shadow, wide." loading="lazy" width="1800" height="1350"></figure>
-  <figure><img src="img/side.jpg" alt="Side view of the table and the shadow on the wall." loading="lazy" width="1800" height="1350"></figure>
- </div>
-</section>
-
-<footer class="label">
- <a class="back" href="../">← TWang Portfolio</a>
- <span>Tiansheng Wang · ArtCenter College of Design · 2026</span>
+<footer>
+ <a class="back label" href="../">← TWang Portfolio</a>
+ <span class="credit">Tiansheng Wang · ArtCenter College of Design · 2026</span>
 </footer>
 </body>
 </html>
