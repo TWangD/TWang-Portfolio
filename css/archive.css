@@ -1,0 +1,37 @@
+/* Archive pages (home, term, course): one card per project, in the posters' language (aluminum, black, hairlines). */
+*{box-sizing:border-box}
+html,body{margin:0;min-height:100%}
+html{overflow-x:clip}
+body{color:#000;font:400 16px/1.4 "Inter Tight","Helvetica Neue",Arial,sans-serif;padding:clamp(24px,4vw,64px);min-height:100vh;
+ background:repeating-linear-gradient(90deg,rgba(255,255,255,.55) 0 1px,transparent 1px 3px,rgba(0,0,0,.022) 3px 4px,transparent 4px 7px),linear-gradient(115deg,#fff,#e9ebed 30%,#fff 50%,#e2e4e6 72%,#fafbfb) #eceef0}
+.course-h{margin:0;font:600 clamp(44px,7.4vw,200px)/.88 "Big Shoulders Display","Arial Narrow",sans-serif;letter-spacing:.005em;text-transform:uppercase}
+.bar{height:clamp(2.5px,.16vw,4px);background:#000;margin:clamp(14px,1.6vw,40px) 0 clamp(28px,3vw,80px)}
+/* The jellyfish fill the whole window behind the page. js/jellyfish.js draws them live. */
+/* Sized to the whole window (100vw), so a scrollbar appearing does not resize or shift the drawing. */
+#jellies{position:fixed;inset:0;width:100vw;height:100vh;display:block;z-index:-1;pointer-events:none}
+body>canvas[aria-hidden]{width:100vw!important;height:100vh!important}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,340px),1fr));gap:clamp(24px,3vw,48px) clamp(20px,2.4vw,40px)}
+.card{display:block;color:#000;text-decoration:none}
+.thumb{display:block;aspect-ratio:16/9;width:100%;overflow:hidden;border:1px solid rgba(0,0,0,.3);background:rgba(255,255,255,.25)}
+.thumb img{display:block;width:100%;height:100%;object-fit:cover;transition:transform .6s cubic-bezier(.2,.7,.2,1)}
+.cap{display:flex;align-items:baseline;gap:clamp(14px,1vw,24px);padding-top:clamp(12px,1vw,24px);font:600 clamp(11px,.78vw,18px)/1 "Inter Tight",sans-serif;letter-spacing:.12em;text-transform:uppercase}
+.cap b{font:300 clamp(40px,3vw,76px)/.8 "Big Shoulders Display","Arial Narrow",sans-serif;letter-spacing:0}
+a.card:hover .thumb,a.card:focus-visible .thumb{border-color:#000}
+a.card:hover img,a.card:focus-visible img{transform:scale(1.03)}
+a.card:focus-visible{outline:0}
+.card.empty{color:rgba(0,0,0,.28)}
+.card.empty .thumb{border-style:dashed;background:none}
+.course+.course{margin-top:clamp(56px,8vw,120px)}
+.sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+/* Wide screens: exactly three cards across, edge to edge; the titles scale with them. */
+@media (min-width:900px){.grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media (prefers-reduced-motion:reduce){.thumb img{transition:none}}
+/* Where you are in the archive: TWang Work Archive / term / course. */
+.top{margin:0 0 clamp(28px,3vw,64px)}
+.crumb{margin:0;display:flex;flex-wrap:wrap;gap:.6em;font:600 clamp(11px,.78vw,18px)/1.2 "Inter Tight",sans-serif;letter-spacing:.12em;text-transform:uppercase}
+.crumb a{color:#000;text-decoration:none;border-bottom:1px solid rgba(0,0,0,.3)}
+.crumb a:hover,.crumb a:focus-visible{border-color:#000}
+.crumb .sep{color:rgba(0,0,0,.4)}
+.term-h{margin:0 0 clamp(28px,3vw,64px);font:300 clamp(28px,3vw,76px)/1 "Big Shoulders Display","Arial Narrow",sans-serif;letter-spacing:.01em;text-transform:uppercase}
+.term-h a,.course-h a{color:inherit;text-decoration:none}
+.term-h a:hover,.course-h a:hover{text-decoration:underline;text-decoration-thickness:.04em;text-underline-offset:.08em}

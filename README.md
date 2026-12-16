@@ -1,29 +1,49 @@
-# TWang Portfolio
-Archive of course work: GMDP-549A-01, GMDP-548A-01 and GMDP-504-01. Live site: https://twangd.github.io/GMDP-549A-01.26FA/
+# TWang Work Archive
+Tiansheng Wang's course work at ArtCenter College of Design, organized as **term > class (course number) > project**.
+Live site: https://twangd.github.io/TWang-Portfolio/
 
 ## Layout
 
-| Folder | What it is | Live link |
-| --- | --- | --- |
-| `/` (`index.html`) | Landing page "TWang Portfolio": one section per course (GMDP-549A-01, GMDP-504-01), a card per project (thumbnails in `thumbs/`) | https://twangd.github.io/GMDP-549A-01.26FA/ |
-| `project-1/` | GMDP-549A-01.26FA Project 1: Castaic Lake motion poster | https://twangd.github.io/GMDP-549A-01.26FA/project-1/ |
-| `project-3/` | GMDP-549A-01.26FA Project 3: INDEX / INSTRUCTION poster (P3 Drawing Systems) | https://twangd.github.io/GMDP-549A-01.26FA/project-3/ |
-| `take-me-to-a-space/` | GMDP-548A-01 Dev Studio 3: Take Me To A Space, a table installation about Big Bear Lake (statement, process, photos in `img/`, video `img/shadow.mp4`) | https://twangd.github.io/TWang-Portfolio/take-me-to-a-space/ |
-| `gmdp-504/` | GMDP-504-01 research paper (Hasselblad 907X & CFV 100C): the paper built as an HTML page (`index.html`, figures in `img/`), with a Download PDF link to `Hasselblad_Paper.pdf` | https://twangd.github.io/GMDP-549A-01.26FA/gmdp-504/ |
-| `css/credit.css` | The credit line on every project page ("Tiansheng Wang · ArtCenter College of Design · 2026"): in the footer on scrolling pages, pinned to a corner on the full-screen posters | |
-| `js/jellyfish.js` | Draws and animates the landing page's jellyfish live behind the page, as technical-drafting linework: one main jellyfish (`FRONT`) with drafting marks, and faint ones behind it (`GHOSTS`); those two tables at the top set where each sits, how big, which way it points and how strong its ink is | |
-| `tools/` | Scripts that generated Project 3's graphics | |
+```
+/                                  TWang Work Archive (home): every term, its classes and their projects
+accd-2026-fall/                    ACCD 2026 Fall (term page)
+  gmdp-549a-01/                    GMDP-549A-01 (class page)
+    castaic-lake/                  Project 1: Castaic Lake motion poster
+    portrait-in-the-cyber-space/   Project 2: Portrait in the Cyber Space
+    index-instruction/             Project 3: Index / Instruction poster (P3 Drawing Systems)
+  gmdp-548a-01/                    GMDP-548A-01 (class page)
+    take-me-to-a-space/            Take Me To A Space, a table installation about Big Bear Lake
+  gmdp-504-01/                     GMDP-504-01 (class page)
+    politics-of-photographic-heritage/   Research paper on the Hasselblad 907X & CFV 100C, with a PDF download
+```
 
-### project-1/
-- `index.html`: the poster page, including all styles
-- `js/`: map data (`map-data.js`), drawing code and the poster animation (`poster.js`)
-- `assets/`: terrain and depth data (JSON)
+### Naming rules
+- Folders are lowercase with hyphens: term `accd-<year>-<season>`, class = course number with section (`gmdp-549a-01`), project = its title.
+- On the site, the term is written **ACCD 2026 Fall** and a class by its course number only, **GMDP-549A-01** (no course name, and no `.26FA` suffix since the term already says it).
+- Page titles read `Project title · Course number · Term · TWang Work Archive`.
+- Every project page links back to its class page (`← GMDP-549A-01`) and carries the credit line "Tiansheng Wang · ArtCenter College of Design · 2026 Fall".
+- Each project folder has its own `thumb.jpg` (1280×720) for the cards on the home, term and class pages.
 
-### project-3/
-- `index.html`: the poster (Index melt over the Instruction drawing)
-- `img/`, `melt/`: ink graphics and key frames made from the Part A photos
-- `process/`: documentation page with the write-up for Part A and Part B
-- `simulator/`: the instruction drawing simulator
+### Adding work
+1. Put the project in `accd-<term>/<course>/<project-title>/` with an `index.html` and a `thumb.jpg`.
+2. Add a card for it on the class page, the term page and the home page (`index.html` at each level).
+3. For a new term, add a term folder and page, and a section for it on the home page.
+
+### Shared files
+| Path | What it is |
+| --- | --- |
+| `css/archive.css` | Styles for the home, term and class pages |
+| `css/credit.css` | The credit line on every project page: in the footer on scrolling pages, pinned to a corner on the full-screen posters |
+| `js/jellyfish.js` | Draws and animates the jellyfish behind the archive pages, as technical-drafting linework: one main jellyfish (`FRONT`) with drafting marks, and faint ones behind it (`GHOSTS`); those two tables at the top set where each sits, how big, which way it points and how strong its ink is |
+| `tools/` | Scripts that generated Project 3's graphics |
+
+### Old addresses
+The pages first lived at `project-1/`, `project-2/`, `project-3/` (with `process/` and `simulator/`), `take-me-to-a-space/` and `gmdp-504/`. Each of those folders now holds only a small page that forwards to the new address, so links already shared keep working.
+
+### Project folders
+**castaic-lake/**: `index.html` is the poster page with all styles; `js/` holds map data (`map-data.js`), drawing code and the poster animation (`poster.js`); `assets/` holds terrain and depth data (JSON).
+
+**index-instruction/**: `index.html` is the poster (Index melt over the Instruction drawing); `img/` and `melt/` hold ink graphics and key frames made from the Part A photos; `process/` is the documentation page with the write-up for Part A and Part B; `simulator/` is the instruction drawing simulator.
 
 ### Preview locally
 The pages load data with `fetch`, so open them through a local server and not by double-clicking.
