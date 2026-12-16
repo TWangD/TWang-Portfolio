@@ -22,7 +22,7 @@ img,video{display:block;width:100%;height:auto}
 .back{text-decoration:none}
 .back:hover{text-decoration:underline}
 .kicker{margin:clamp(20px,3vw,40px) 0 12px}
-h1{margin:0;font:600 clamp(48px,8vw,150px)/.88 "Big Shoulders Display","Arial Narrow",sans-serif;text-transform:uppercase}
+h1{margin:clamp(20px,3vw,40px) 0 0;font:600 clamp(48px,8vw,150px)/.88 "Big Shoulders Display","Arial Narrow",sans-serif;text-transform:uppercase}
 .bar{height:2.5px;background:#000;margin:clamp(14px,1.6vw,22px) 0 clamp(20px,2.4vw,32px)}
 .pitch{margin:0;max-width:34ch;font:400 clamp(20px,2vw,28px)/1.3 "Inter Tight",sans-serif}
 .hero{margin:clamp(32px,4vw,64px) 0 0;display:grid;grid-template-columns:minmax(0,3fr) minmax(0,2fr);gap:clamp(12px,1.4vw,24px)}
@@ -59,10 +59,8 @@ footer{margin-top:clamp(56px,7vw,96px);padding-top:16px;border-top:2.5px solid #
 <body>
 <header>
  <a class="back label" href="../">← TWang Portfolio</a>
- <p class="label kicker">GMDP-548A-01 · Dev Studio 3 · 2026 Fall · Installation</p>
  <h1>Take Me To A Space</h1>
  <div class="bar"></div>
- <p class="pitch">Pieces of Big Bear Lake on a lab stand. Turn on the light, and the lake comes back as a shadow.</p>
 </header>
 
 <div class="hero">
@@ -72,13 +70,7 @@ footer{margin-top:clamp(56px,7vw,96px);padding-top:16px;border-top:2.5px solid #
 </div>
 
 <section aria-labelledby="s1">
- <h2 id="s1"><span class="no">01</span>Statement</h2>
- <div class="cols">
-  <div>
-   <p>A lake does not fit on a table, so I brought back its parts. Water from Big Bear Lake, frozen into a ball and held in a glass funnel. A beaker of the same water. Gravel from the beach, a Jeffrey pine cone and a branch from the shore.</p>
-   <p>Everything is clamped to a lab stand, held and measured like a sample. Then two small lamps come on, and the parts turn back into the place. On the wall, the funnel throws rings like ripples on the water, and the needles spread around it like the forest on the ridge.</p>
-   <p>The lab is on the table. The lake is on the wall.</p>
-  </div>
+ <h2 id="s1"><span class="no">01</span>Details</h2>
   <dl>
    <div><dt>Course</dt><dd>GMDP-548A-01 Dev Studio 3, Fall 2026</dd></div>
    <div><dt>Brief</dt><dd>Take Me To A Space: a low-tech table installation</dd></div>
@@ -86,7 +78,6 @@ footer{margin-top:clamp(56px,7vw,96px);padding-top:16px;border-top:2.5px solid #
    <div><dt>Materials</dt><dd>Lab stand with clamps, glass funnel, ball of frozen lake water, beaker of lake water, beach gravel, Jeffrey pine cone and branch, 3D-printed plate, two spot lamps</dd></div>
    <div><dt>Shown</dt><dd>December 16, 2026</dd></div>
   </dl>
- </div>
 </section>
 
 <section aria-labelledby="s2">
@@ -94,26 +85,11 @@ footer{margin-top:clamp(56px,7vw,96px);padding-top:16px;border-top:2.5px solid #
  <figure>
   <video src="img/shadow.mp4" poster="img/shadow-poster.jpg" autoplay muted loop playsinline width="1280" height="720" aria-label="Video: moving around the installation as the shadow shifts on the wall."></video>
   <img class="vposter" src="img/shadow-poster.jpg" alt="The installation and its shadow on the wall." style="display:none">
-  <figcaption>The work is the light. As the ice melts, the rings in the shadow slowly change.</figcaption>
  </figure>
 </section>
 
-<section aria-labelledby="s3">
- <h2 id="s3"><span class="no">03</span>Process</h2>
- <div class="cols">
-  <ol class="steps">
-   <li><b>01</b><span><em>A fishing morning.</em> It started at Castaic Lake: a trout morning, built around the waiting.</span></li>
-   <li><b>02</b><span><em>Not a fishing scene.</em> A rod and a tackle box were too literal, so the table became a lab bench that studies a lake.</span></li>
-   <li><b>03</b><span><em>Big Bear Lake.</em> The place moved to Big Bear, and the focus moved to what made the lake and what lives in it.</span></li>
-   <li><b>04</b><span><em>Things I can carry home.</em> Specimen dishes, a drafted light-box overlay and QR codes linking to where each piece was found were planned and drawn.</span></li>
-   <li><b>05</b><span><em>What I actually gathered.</em> The setup was redrawn around the real pieces: lake water, ice, gravel, cone and branch. Two lamps showed that the shadow said more than any label, so the overlay was left out.</span></li>
-  </ol>
-  <figure><img src="img/room.jpg" alt="The installation seen from across a dark room, small on the table under a large shadow." width="1350" height="1800"><figcaption>From the door: a small table, a large lake.</figcaption></figure>
- </div>
-</section>
-
 <section aria-labelledby="s4">
- <h2 id="s4"><span class="no">04</span>Views</h2>
+ <h2 id="s4"><span class="no">03</span>Views</h2>
  <div class="gallery">
   <figure><img src="img/stand.jpg" alt="The funnel with the ice ball, blue clamps and pine branch, lit from below." loading="lazy" width="1350" height="1800"></figure>
   <figure><img src="img/bench.jpg" alt="The table from above at an angle, with the pine cone and the lit stand." loading="lazy" width="1350" height="1800"></figure>
