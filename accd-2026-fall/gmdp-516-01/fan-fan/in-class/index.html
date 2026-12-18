@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Intro to CSS · Fan Fan · GMDP-516-01 · ACCD 2026 Fall · TWang Work Archive</title>
+<meta name="description" content="Intro to CSS: the in-class exercise for week 2, a header with a menu that stacks on a phone and runs in a row on a wider screen.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@300;600&family=Inter+Tight:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../../../css/project.css?v=1">
+<style>
+/* The exercise: the menu is a column on a phone and a row from 744px up. */
+.menu ul{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;border-top:1px solid #000;border-bottom:1px solid #000}
+.menu li{text-align:center;padding:12px 0;border-bottom:1px solid rgba(0,0,0,.18)}
+.menu li:last-child{border-bottom:0}
+.menu a{font:600 11px/1.3 "Inter Tight",sans-serif;letter-spacing:.12em;text-transform:uppercase;text-decoration:none}
+.menu a:hover{text-decoration:underline}
+@media (min-width:744px){
+ .menu ul{flex-direction:row;justify-content:center}
+ .menu li{padding:12px 28px;border-bottom:0;border-right:1px solid rgba(0,0,0,.18)}
+ .menu li:last-child{border-right:0}
+}
+</style>
+</head>
+<body>
+<header>
+ <a class="back" href="../">← Fan Fan</a>
+ <h1>Intro to CSS</h1>
+ <div class="bar"></div>
+</header>
+
+<nav class="menu" aria-label="Example menu">
+ <ul>
+  <li><a href="#">My Work</a></li>
+  <li><a href="#">About Me</a></li>
+  <li><a href="#">Contact</a></li>
+ </ul>
+</nav>
+
+<section class="cols">
+ <div>
+  <h2>Cats</h2>
+  <p>Sure, your cat may not speak English, but she definitely knows how to communicate. It’s up to you to learn how to interpret her various cute sounds — and her feline body language.</p>
+  <p>Once you understand CatSpeak 101, you’ll know when she’s hungry, when she’s playful — and when she needs some “me” time.</p>
+ </div>
+ <figure><img src="onecat.jpg" alt="One cat"></figure>
+</section>
+
+<footer>
+ 
+ <span class="credit">Tiansheng Wang · ArtCenter College of Design · 2026 Fall</span>
+</footer>
+</body>
+</html>

@@ -1,0 +1,306 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Push, Turn, Blink · GMDP-516-01 · ACCD 2026 Fall · TWang Work Archive</title>
+<meta name="description" content="Push, Turn, Blink: one LED, one button and one knob on an ESP32, playing Morse code, musical rhythms and a heartbeat.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@300;600&family=Inter+Tight:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../../css/project.css?v=1">
+<style>
+/* The YouTube links and the GitHub link are set in the script at the bottom of this file. */
+h2{display:block}
+h2 .num{display:block;margin-bottom:10px;font:600 11px/1.3 "Inter Tight",sans-serif;letter-spacing:.12em;text-transform:uppercase}
+h1 .dot{display:inline-block;width:.34em;height:.34em;border-radius:50%;background:#000;vertical-align:.1em;margin-left:.14em;transition:opacity .05s}
+h1 .dot.off{opacity:.12}
+.actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:clamp(20px,2.4vw,32px)}
+.morse-readout{margin-top:14px;font:600 11px/1.3 "Inter Tight",sans-serif;letter-spacing:.12em;text-transform:uppercase;color:rgba(0,0,0,.6)}
+header+section{margin-top:clamp(28px,3vw,48px)}
+.grid{display:grid;gap:clamp(20px,3vw,48px);grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:start}
+.video.vertical{margin:0 auto}
+details.code{margin-top:24px}
+details.code pre{margin:0 0 16px;max-height:520px}
+.code-links{display:flex;gap:18px;padding:0 0 12px;font-size:14px}
+.ph{display:grid;place-items:center;min-height:240px;padding:24px;text-align:center;border:1px dashed rgba(0,0,0,.4);font:600 11px/1.3 "Inter Tight",sans-serif;letter-spacing:.12em;text-transform:uppercase}
+@media (max-width:760px){.grid{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+
+<header>
+ <a class="back" href="../../#gmdp-516-01">← ACCD 2026 Fall</a>
+ <h1>Push, Turn, Blink<span class="dot" id="led" aria-hidden="true"></span></h1>
+ <div class="bar"></div>
+ <p class="pitch">One LED, one button, one knob. Three rhythmic patterns on an ESP32.</p>
+<div class="actions">
+   <a class="btn primary" id="repo-link" href="#" target="_blank" rel="noopener">View code on GitHub</a>
+   <a class="btn" href="#patterns">Watch the patterns</a>
+   <a class="btn" href="#build">How it's built</a>
+ </div>
+ <div class="morse-readout" id="readout" aria-hidden="true">The dot above is blinking: HELLO WORLD!</div>
+ <nav class="jump label" aria-label="Sections">
+  <a href="#idea">Idea</a>
+  <a href="#build">Build</a>
+  <a href="#morse">01 Morse</a>
+  <a href="#rhythms">02 Rhythms</a>
+  <a href="#heartbeat">03 Heartbeat</a>
+  <a href="#process">Process</a>
+ </nav>
+</header>
+
+<section>
+ <dl>
+  <div><dt>Course</dt><dd>GMDP-516-01, ACCD 2026 Fall</dd></div>
+  <div><dt>Week</dt><dd>10</dd></div>
+  <div><dt>Brief</dt><dd>DIY &amp; Controllerism</dd></div>
+  <div><dt>Built with</dt><dd>Adafruit HUZZAH32 ESP32 Feather and the Arduino IDE</dd></div>
+ </dl>
+</section>
+
+
+<main>
+
+<section id="idea">
+  <div class="wrap">
+    <h2><span class="num">THE IDEA</span>One light, played like an instrument</h2>
+    <ul class="pts">
+      <li>Inspired by <em>controllerism</em>: instruments you play with your hands, not a screen</li>
+      <li>One LED, one button, one knob</li>
+      <li>Three familiar rhythms: language, groove, heartbeat</li>
+    </ul>
+    <table>
+      <tr><th>Pattern</th><th>Knob</th><th>Button</th></tr>
+      <tr><td>01 Morse code</td><td>speed</td><td>pause / resume</td></tr>
+      <tr><td>02 Musical rhythms</td><td>tempo (60–200 BPM)</td><td>next rhythm</td></tr>
+      <tr><td>03 Heartbeat</td><td>resting heart rate</td><td>startle the heart</td></tr>
+    </table>
+  </div>
+</section>
+
+<section id="build">
+  <div class="wrap">
+    <h2><span class="num">THE BUILD</span>Hardware &amp; wiring</h2>
+    <div class="grid">
+      <figure>
+        <img src="images/build.jpg" alt="The finished breadboard: an ESP32 Feather, a lit LED, a push button and a knob connected with jumper wires" loading="lazy">
+      </figure>
+      <div>
+        <h3 style="margin-top:0">Parts</h3>
+        <ul class="pts">
+          <li>Adafruit HUZZAH32 ESP32 Feather</li>
+          <li>Half-size breadboard, jumper wires</li>
+          <li>LED + 220 Ω resistor</li>
+          <li>Push button</li>
+          <li>Potentiometer (knob)</li>
+        </ul>
+        <h3>Connections</h3>
+        <table>
+          <tr><th>Part</th><th>Feather pin</th></tr>
+          <tr><td>LED (via resistor)</td><td><code>27</code></td></tr>
+          <tr><td>Button (to GND)</td><td><code>33</code></td></tr>
+          <tr><td>Knob middle pin</td><td><code>A2</code></td></tr>
+          <tr><td>Knob outer pins</td><td><code>3V</code>, <code>GND</code></td></tr>
+        </table>
+      </div>
+    </div>
+    <figure style="margin-top:32px">
+      <img src="images/wiring-diagram.png" alt="Breadboard wiring diagram for the HUZZAH32 Feather with LED on pin 27, button on pin 33 and knob on A2" loading="lazy">
+    </figure>
+  </div>
+</section>
+
+<div id="patterns"></div>
+
+<section id="morse">
+  <div class="wrap">
+    <div class="grid">
+      <div>
+        <h2><span class="num">PATTERN 01</span>Morse code</h2>
+        <ul class="pts">
+          <li>Spells <strong>HELLO WORLD!</strong> on repeat</li>
+          <li><b class="tag">Knob</b> speed, ~3 to 30 words per minute</li>
+          <li><b class="tag">Button</b> pause / resume from the same spot</li>
+          <li>Dot = 1 unit, dash = 3, letter gap = 3, word gap = 7</li>
+          <li>Knob changes the unit length, so proportions stay correct</li>
+          <li>Timed with <code>millis()</code>, so controls respond instantly</li>
+        </ul>
+      </div>
+      <div class="video vertical" data-video="morse"></div>
+    </div>
+    <details class="code" data-src="code/Pattern1_Morse/Pattern1_Morse.ino">
+      <summary>Pattern1_Morse.ino</summary>
+      <div class="code-links"></div>
+      <pre><code>Loading…</code></pre>
+    </details>
+  </div>
+</section>
+
+<section id="rhythms">
+  <div class="wrap">
+    <div class="grid">
+      <div>
+        <h2><span class="num">PATTERN 02</span>Musical rhythms</h2>
+        <ul class="pts">
+          <li>We Will Rock You · Son clave (3-2) · Shave and a Haircut</li>
+          <li><b class="tag">Knob</b> tempo, 60–200 BPM</li>
+          <li><b class="tag">Button</b> next rhythm</li>
+          <li>16-step grid, like a drum machine</li>
+          <li>Soft hits = dim, accents = full brightness (PWM)</li>
+          <li>LED lit for 60% of each step, so repeated hits stay separate</li>
+        </ul>
+      </div>
+      <div class="video vertical" data-video="rhythms"></div>
+    </div>
+    <details class="code" data-src="code/Pattern2_Rhythms/Pattern2_Rhythms.ino">
+      <summary>Pattern2_Rhythms.ino</summary>
+      <div class="code-links"></div>
+      <pre><code>Loading…</code></pre>
+    </details>
+  </div>
+</section>
+
+<section id="heartbeat">
+  <div class="wrap">
+    <div class="grid">
+      <div>
+        <h2><span class="num">PATTERN 03</span>Heartbeat</h2>
+        <ul class="pts">
+          <li>“Lub-dub” double pulse that fades out</li>
+          <li><b class="tag">Knob</b> resting heart rate, 40–160 BPM</li>
+          <li><b class="tag">Button</b> startle: +40 BPM per press</li>
+          <li>Calms back down at ~10 BPM per second</li>
+          <li>Curved fade looks more organic than a straight one</li>
+          <li>Rate changes only between beats, so pulses never cut off</li>
+        </ul>
+      </div>
+      <div class="video vertical" data-video="heartbeat"></div>
+    </div>
+    <details class="code" data-src="code/Pattern3_Heartbeat/Pattern3_Heartbeat.ino">
+      <summary>Pattern3_Heartbeat.ino</summary>
+      <div class="code-links"></div>
+      <pre><code>Loading…</code></pre>
+    </details>
+  </div>
+</section>
+
+<section id="process">
+  <div class="wrap">
+    <h2><span class="num">PROCESS</span>Problems &amp; fixes</h2>
+    <div class="grid" style="margin-top:12px">
+      <ul class="pts">
+        <li><strong>Uno → ESP32:</strong> 3.3 V power, readings 0–4095 (not 0–1023), new pins 27 / 33 / A2</li>
+        <li><strong>Mirrored diagram:</strong> wires on wrong pins; redrew it to match the real board</li>
+        <li><strong>Knob tabs:</strong> metal tabs join rows; kept them out of used rows</li>
+        <li><strong>“exit status 1”:</strong> selected the right board, started fresh sketches</li>
+        <li><strong>Testing:</strong> wiring-test sketch checks LED, knob and button one at a time</li>
+      </ul>
+      <figure>
+        <img src="images/serial-monitor.jpg" alt="Arduino IDE Serial Monitor showing Paused, Resumed and Sending: HELLO WORLD!" loading="lazy">
+      </figure>
+    </div>
+    <details class="code" data-src="code/Wiring_Test/Wiring_Test.ino">
+      <summary>Wiring_Test.ino</summary>
+      <div class="code-links"></div>
+      <pre><code>Loading…</code></pre>
+    </details>
+  </div>
+</section>
+
+</main>
+
+<footer>
+ <a id="repo-link-2" href="#" target="_blank" rel="noopener">Source code on GitHub ↗</a>
+ <span class="credit">Tiansheng Wang · ArtCenter College of Design · 2026 Fall</span>
+</footer>
+
+<script>
+/* ==================================================================
+   1) PASTE YOUR YOUTUBE LINKS BETWEEN THE QUOTES.
+      Any YouTube link works (youtu.be/..., youtube.com/watch?v=...,
+      youtube.com/shorts/...). Leave a link empty to show a placeholder.
+      Set vertical: false for a video filmed sideways (landscape).
+   ================================================================== */
+const VIDEOS = {
+  morse:     { url: "https://youtube.com/shorts/jug17Zv7D14", vertical: true },
+  rhythms:   { url: "https://youtube.com/shorts/mi9Z41PSnu8", vertical: true },
+  heartbeat: { url: "https://youtube.com/shorts/JtvsH8FtjbI", vertical: true },
+};
+
+/* ==================================================================
+   2) WHERE THIS PROJECT LIVES ON GITHUB.
+   ================================================================== */
+const REPO_URL = "https://github.com/TWangD/TWang-Portfolio";
+const BRANCH = "main";
+const FOLDER = "accd-2026-fall/gmdp-516-01/push-turn-blink";   // this project's folder inside the repo
+
+/* ---------- nothing below needs editing ---------- */
+(function () {
+  const FOLDER_URL = `${REPO_URL}/tree/${BRANCH}/${FOLDER}`;
+  document.querySelectorAll("#repo-link, #repo-link-2").forEach(a => { a.href = FOLDER_URL; });
+
+  // YouTube embeds
+  function youtubeId(url) {
+    if (!url) return null;
+    const m = url.match(/(?:youtu\.be\/|v=|shorts\/|embed\/)([A-Za-z0-9_-]{11})/);
+    return m ? m[1] : null;
+  }
+  document.querySelectorAll("[data-video]").forEach(box => {
+    const v = VIDEOS[box.dataset.video] || {};
+    box.classList.add(v.vertical === false ? "horizontal" : "vertical");
+    const id = youtubeId(v.url);
+    if (id) {
+      const f = document.createElement("iframe");
+      f.src = `https://www.youtube-nocookie.com/embed/${id}?rel=0`;
+      f.title = "Project video";
+      f.loading = "lazy";
+      f.allow = "accelerometer; encrypted-media; gyroscope; picture-in-picture; fullscreen";
+      f.allowFullscreen = true;
+      box.appendChild(f);
+    } else {
+      box.innerHTML = '<div class="placeholder">Video coming soon</div>';
+    }
+  });
+
+  // Code panels: load the .ino file when opened
+  document.querySelectorAll("details.code").forEach(d => {
+    const src = d.dataset.src;
+    const links = d.querySelector(".code-links");
+    const gh = `${REPO_URL}/blob/${BRANCH}/${FOLDER}/${src}`;
+    links.innerHTML = `<a href="${gh}" target="_blank" rel="noopener">View on GitHub</a><a href="${src}" download>Download .ino</a>`;
+    let loaded = false;
+    d.addEventListener("toggle", () => {
+      if (!d.open || loaded) return;
+      loaded = true;
+      const pre = d.querySelector("code");
+      fetch(src).then(r => { if (!r.ok) throw 0; return r.text(); })
+        .then(t => { pre.textContent = t; })
+        .catch(() => { pre.textContent = "Open the file on GitHub using the link above."; });
+    });
+  });
+
+  // The header dot blinks HELLO WORLD! in Morse
+  const led = document.getElementById("led");
+  if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  const M = { H: "....", E: ".", L: ".-..", O: "---", W: ".--", R: ".-.", D: "-..", "!": "-.-.--" };
+  const steps = [];
+  for (const word of "HELLO WORLD!".split(" ")) {
+    for (const ch of word) {
+      for (const s of M[ch]) { steps.push([1, s === "." ? 1 : 3]); steps.push([0, 1]); }
+      steps[steps.length - 1] = [0, 3];
+    }
+    steps[steps.length - 1] = [0, 7];
+  }
+  const UNIT = 140;
+  let i = 0;
+  (function tick() {
+    const [on, len] = steps[i];
+    led.classList.toggle("off", !on);
+    i = (i + 1) % steps.length;
+    setTimeout(tick, len * UNIT);
+  })();
+})();
+</script>
+</body>
+</html>

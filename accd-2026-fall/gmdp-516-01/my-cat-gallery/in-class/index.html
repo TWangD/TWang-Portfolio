@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Intro to JavaScript · My Cat Gallery · GMDP-516-01 · ACCD 2026 Fall · TWang Work Archive</title>
+<meta name="description" content="Intro to JavaScript: the in-class exercise for week 3. Three buttons change a colour, add text and swap a picture.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@300;600&family=Inter+Tight:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../../../css/project.css?v=1">
+<style>
+main{margin-top:clamp(20px,2.4vw,32px)}
+.color-field{height:300px;background:#000}
+main p{max-width:none;margin:16px 0;font-size:15px}
+main figure{margin-top:16px;max-width:520px}
+</style>
+</head>
+<body>
+<header>
+ <a class="back" href="../">← My Cat Gallery</a>
+ <h1>Intro to JavaScript</h1>
+ <div class="bar"></div>
+</header>
+
+<div class="controls" style="margin-top:0">
+ <button id="colorButton">Change color</button>
+ <button id="textButton">Add Text</button>
+ <button id="imgButton">Change Image</button>
+</div>
+
+<main>
+ <div class="color-field frame" id="colorArea"></div>
+ <figure><img src="cat1.jpg" alt="cat picture" id="imgToToggle"></figure>
+</main>
+
+<footer>
+ 
+ <span class="credit">Tiansheng Wang · ArtCenter College of Design · 2026 Fall</span>
+</footer>
+<script src="script.js"></script>
+</body>
+</html>

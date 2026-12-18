@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>My Cat Gallery · GMDP-516-01 · ACCD 2026 Fall · TWang Work Archive</title>
+<meta name="description" content="My Cat Gallery: five photos, a row of thumbnails and a slideshow that plays and pauses, written in JavaScript.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@300;600&family=Inter+Tight:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../../css/project.css?v=1">
+<style>
+#gallery{margin-top:clamp(32px,4vw,64px)}
+.gallery-layout{display:grid;grid-template-columns:88px minmax(0,1fr);gap:clamp(12px,1.4vw,24px);align-items:start}
+.thumbnails{display:flex;flex-direction:column;gap:12px}
+.thumbnail{display:block;width:88px;height:88px;min-height:0;padding:0;border:1px solid rgba(0,0,0,.3);background:none;opacity:.55}
+.thumbnail img{width:100%;height:100%;object-fit:cover}
+.thumbnail:hover{opacity:1;background:none}
+.thumbnail.selected{opacity:1;border-color:#000;outline:2.5px solid #000;outline-offset:2px;background:none}
+.image-frame{height:min(72vh,720px);border:1px solid rgba(0,0,0,.3);background:#111;overflow:hidden}
+#imgToToggle{width:100%;height:100%;object-fit:contain;border:0;background:none}
+#imageCount{margin-left:auto;font:300 clamp(40px,3vw,76px)/.8 "Big Shoulders Display","Arial Narrow",sans-serif}
+@media (max-width:600px){
+ .gallery-layout{grid-template-columns:56px minmax(0,1fr)}
+ .thumbnail{width:56px;height:56px}
+ .image-frame{height:328px}
+}
+</style>
+</head>
+<body>
+<header>
+ <a class="back" href="../../#gmdp-516-01">← ACCD 2026 Fall</a>
+ <h1>My Cat Gallery</h1>
+ <div class="bar"></div>
+</header>
+
+<section>
+ <dl>
+  <div><dt>Course</dt><dd>GMDP-516-01, ACCD 2026 Fall</dd></div>
+  <div><dt>Week</dt><dd>3</dd></div>
+  <div><dt>Brief</dt><dd>A photo gallery in JavaScript. Choose a photo, or let the gallery play.</dd></div>
+ </dl>
+</section>
+
+<main id="gallery">
+ <div class="gallery-layout">
+  <!-- These five thumbnail buttons are arranged vertically. -->
+  <div class="thumbnails" id="thumbnails" role="group" aria-label="Choose a photo">
+  <button class="thumbnail selected" type="button" aria-label="Show photo 1" aria-pressed="true" aria-controls="imgToToggle"><img src="img/cat-1.jpg" alt="Resting on a wooden chair"></button>
+  <button class="thumbnail" type="button" aria-label="Show photo 2" aria-pressed="false" aria-controls="imgToToggle"><img src="img/cat-2.jpg" alt="Peeking through a chair frame"></button>
+  <button class="thumbnail" type="button" aria-label="Show photo 3" aria-pressed="false" aria-controls="imgToToggle"><img src="img/cat-3.jpg" alt="A close-up of my cat"></button>
+  <button class="thumbnail" type="button" aria-label="Show photo 4" aria-pressed="false" aria-controls="imgToToggle"><img src="img/cat-4.jpg" alt="Enjoying a chin scratch"></button>
+  <button class="thumbnail" type="button" aria-label="Show photo 5" aria-pressed="false" aria-controls="imgToToggle"><img src="img/cat-5.jpg" alt="Peeking over the bathroom sink"></button>
+  </div>
+  <div class="display-area">
+   <figure>
+    <div class="image-frame"><img src="img/cat-1.jpg" alt="Resting on a wooden chair" id="imgToToggle"></div>
+   </figure>
+   <div class="controls" id="controls">
+    <button id="playButton" type="button">Play</button>
+    <button id="pauseButton" type="button">Pause</button>
+    <span id="playStatus" class="label" role="status">Ready to play</span>
+    <span id="imageCount">1 / 5</span>
+   </div>
+  </div>
+ </div>
+ <noscript>Turn on JavaScript to select photos and play the slideshow.</noscript>
+</main>
+
+<footer>
+ <a href="in-class/">In class: Intro to JavaScript →</a>
+ <span class="credit">Tiansheng Wang · ArtCenter College of Design · 2026 Fall</span>
+</footer>
+<script src="script.js"></script>
+</body>
+</html>

@@ -1,0 +1,1092 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#ffffff">
+  <title>Portrait in the Cyber Space · GMDP-516-01 · ACCD 2026 Fall · TWang Work Archive</title>
+  <meta name="description" content="Portrait in the Cyber Space, the week 9 version: an animated abstract self-portrait that answers questions.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@300;600&family=Inter+Tight:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../../../css/credit.css">
+
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+
+    html, body {
+      margin: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: #fff;
+    }
+
+    body {
+      font-family: Arial, sans-serif;
+    }
+
+    #stage {
+      position: relative;
+      width: 100%;
+      height: 100vh;
+      height: 100dvh;
+      overflow: hidden;
+      isolation: isolate;
+    }
+
+    #viewport, #world, #world img, #world canvas {
+      position: absolute;
+      inset: 0;
+    }
+
+    #viewport {
+      overflow: hidden;
+    }
+
+    #world img, #world canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+    }
+
+    #life {
+      touch-action: manipulation;
+    }
+
+    #stage:focus-visible {
+      outline: 1px solid #bed2c9;
+      outline-offset: -1px;
+    }
+
+    .chat-window {
+      position: absolute;
+      z-index: 3;
+      width: 28%;
+      padding: 20px 22px 16px;
+      border: 1px solid rgba(38, 120, 121, 0.28);
+      border-radius: 18px;
+      background: linear-gradient(
+        135deg,
+        rgba(255, 255, 255, 0.23),
+        rgba(238, 255, 251, 0.07) 55%,
+        rgba(255, 255, 255, 0.16)
+      );
+      -webkit-backdrop-filter: blur(2px) saturate(1.08);
+      backdrop-filter: blur(2px) saturate(1.08);
+      box-shadow:
+        inset 0 1px 0 rgba(255, 255, 255, 0.9),
+        inset 1px 0 0 rgba(255, 255, 255, 0.45),
+        0 8px 24px rgba(25, 98, 99, 0.025);
+      color: #23585b;
+      text-shadow: 0 1px 3px rgba(255, 255, 255, 0.85);
+    }
+
+    .chat-window::after {
+      content: "";
+      position: absolute;
+      bottom: -10px;
+      width: 18px;
+      height: 18px;
+      background: rgba(245, 255, 251, 0.16);
+      border-bottom: 1px solid rgba(38, 120, 121, 0.28);
+      pointer-events: none;
+    }
+
+    .response-window {
+      left: 3.2%;
+      top: 22%;
+      min-height: 146px;
+    }
+
+    .response-window::after {
+      left: 22px;
+      transform: skewY(-35deg);
+      border-left: 1px solid rgba(38, 120, 121, 0.28);
+    }
+
+    .user-window {
+      right: 3.2%;
+      top: 61%;
+    }
+
+    .user-window::after {
+      right: 22px;
+      transform: skewY(35deg);
+      border-right: 1px solid rgba(38, 120, 121, 0.28);
+    }
+
+    .chat-heading, .composer-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .chat-heading {
+      margin-bottom: 12px;
+    }
+
+    .chat-heading h2, .chat-heading label {
+      margin: 0;
+      font-size: 10px;
+      letter-spacing: 0.16em;
+      font-weight: 600;
+      color: #3c7678;
+    }
+
+    .chat-status, .composer-hint {
+      font-size: 10px;
+      color: #6b8180;
+    }
+
+    .chat-status {
+      letter-spacing: 0.03em;
+    }
+
+    #portrait-response {
+      margin: 0;
+      max-height: 160px;
+      overflow-y: auto;
+      overflow-wrap: anywhere;
+      white-space: pre-wrap;
+      font-size: 15px;
+      line-height: 1.55;
+    }
+
+    #visitor-message {
+      display: block;
+      width: 100%;
+      min-height: 64px;
+      max-height: 160px;
+      padding: 0;
+      resize: none;
+      border: 0;
+      outline: none;
+      background: transparent;
+      color: #23585b;
+      font: 15px/1.55 Arial, sans-serif;
+    }
+
+    #visitor-message::placeholder {
+      color: #73918f;
+    }
+
+    .composer-footer {
+      margin-top: 8px;
+    }
+
+    #send-message {
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+      width: 34px;
+      height: 34px;
+      border: 1px solid #bfd7d2;
+      border-radius: 50%;
+      background: rgba(237, 245, 241, 0.35);
+      color: #246369;
+      cursor: pointer;
+      transition: background 0.2s, transform 0.2s;
+    }
+
+    #send-message:hover:not(:disabled) {
+      background: #deeee7;
+      transform: translateY(-1px);
+    }
+
+    #send-message:disabled {
+      opacity: 0.4;
+      cursor: default;
+    }
+
+    #send-message svg {
+      width: 16px;
+      height: 16px;
+    }
+
+    .chat-window:focus-within {
+      border-color: #5c9c98;
+    }
+
+    #send-message:focus-visible,
+    #portrait-response:focus-visible {
+      outline: 2px solid #5c9c98;
+      outline-offset: 4px;
+    }
+
+    @media (max-width: 700px) {
+      html {
+        overflow: auto;
+      }
+
+      body {
+        display: grid;
+        place-items: center;
+        overflow: visible;
+        height: auto;
+        min-height: 100svh;
+        padding: 210px 0 260px;
+      }
+
+      #stage {
+        height: 56.28vw;
+        overflow: visible;
+      }
+
+      .chat-window {
+        width: calc(100% - 40px);
+        padding: 18px 20px;
+      }
+
+      .response-window {
+        left: 20px;
+        top: auto;
+        bottom: calc(100% + 26px);
+        min-height: 135px;
+      }
+
+      .user-window {
+        right: 20px;
+        top: calc(100% + 28px);
+      }
+
+      #portrait-response {
+        max-height: 105px;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      #send-message {
+        transition: none;
+      }
+    }
+
+    /* ---- Archive scheme around the artwork: Inter Tight, square panels, black hairlines ---- */
+    body { font-family: "Inter Tight", "Helvetica Neue", Arial, sans-serif; }
+    .back {
+      position: absolute; z-index: 4; left: 3.2%; top: max(20px, 3.3vh);
+      font: 600 11px/1 "Inter Tight", sans-serif; letter-spacing: .12em; text-transform: uppercase;
+      color: #000; text-decoration: none;
+    }
+    .back:hover, .back:focus-visible { text-decoration: underline; outline: 0; }
+    .chat-window {
+      border: 1px solid #000; border-radius: 0;
+      background: rgba(255, 255, 255, .55);
+      -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px);
+      box-shadow: none; color: #000; text-shadow: none;
+    }
+    .chat-window::after { display: none; }
+    .chat-heading h2, .chat-heading label, .chat-status, .composer-hint {
+      font: 600 11px/1.3 "Inter Tight", sans-serif; letter-spacing: .12em; text-transform: uppercase; color: #000;
+    }
+    .chat-status, .composer-hint { color: rgba(0, 0, 0, .55); }
+    .chat-heading { padding-bottom: 10px; border-bottom: 1px solid rgba(0, 0, 0, .18); }
+    #visitor-message { color: #000; font: 15px/1.55 "Inter Tight", sans-serif; }
+    #visitor-message::placeholder { color: rgba(0, 0, 0, .45); }
+    #send-message { border: 1px solid #000; border-radius: 0; background: transparent; color: #000; }
+    #send-message:hover:not(:disabled) { background: #000; color: #fff; transform: none; }
+    .chat-window:focus-within { border-color: #000; box-shadow: 0 0 0 1.5px #000; }
+    #send-message:focus-visible, #portrait-response:focus-visible, #stage:focus-visible { outline: 2px solid #000; }
+    @media (max-width: 700px) { .back { position: fixed; left: 20px; top: 20px; } }
+  </style>
+</head>
+
+<body>
+  <a class="back" href="../../#gmdp-516-01">← ACCD 2026 Fall</a>
+  <main
+    id="stage"
+    tabindex="0"
+    aria-label="Animated abstract self-portrait. Move the pointer to guide the baitfish. Press Space to pause or resume."
+  >
+    <div id="viewport" aria-hidden="true">
+      <div id="world">
+        <img id="still" src="./assets/portrait.png" alt="">
+        <canvas id="art"></canvas>
+        <canvas id="life"></canvas>
+      </div>
+    </div>
+
+    <section class="chat-window response-window" aria-labelledby="response-label">
+      <div class="chat-heading">
+        <h2 id="response-label">MY RESPONSE</h2>
+        <span class="chat-status" id="chat-status">Demo</span>
+      </div>
+      <p id="portrait-response" role="status" aria-atomic="true" tabindex="0">What would you like to know about me?</p>
+    </section>
+
+    <form class="chat-window user-window" id="chat-form">
+      <div class="chat-heading">
+        <label for="visitor-message">YOU</label>
+      </div>
+      <textarea
+        id="visitor-message"
+        rows="2"
+        maxlength="1000"
+        placeholder="Leave a thought. Ask a question…"
+        aria-describedby="composer-hint"
+      ></textarea>
+      <div class="composer-footer">
+        <span class="composer-hint" id="composer-hint">
+          Enter to send · Shift + Enter for a new line
+        </span>
+        <button id="send-message" type="submit" aria-label="Send message" disabled>
+          <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+            <path
+              d="M5 12h14M13 6l6 6-6 6"
+              stroke="currentColor"
+              stroke-width="1.5"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            />
+          </svg>
+        </button>
+      </div>
+    </form>
+  </main>
+
+  <script>
+    "use strict";
+
+    const WIDTH = 1672;
+    const HEIGHT = 941;
+    const TAU = Math.PI * 2;
+
+    const stage = document.getElementById("stage");
+    const world = document.getElementById("world");
+    const source = document.getElementById("still");
+    const art = document.getElementById("art");
+    const life = document.getElementById("life");
+    const ctx = life.getContext("2d");
+    const baitImage = new Image();
+
+    const reducedMotion = matchMedia("(prefers-reduced-motion: reduce)");
+    let paused = reducedMotion.matches;
+    let time = 0;
+    let lastFrame = 0;
+    let ready = false;
+    let gl = null;
+    let program = null;
+    let timeUniform;
+    let wakesUniform;
+
+    const pointer = { x: WIDTH / 2, y: HEIGHT / 2, on: false };
+    const leader = { x: 810, y: 300, vx: 35, vy: 0, heading: 0 };
+    const manta = { x: 1185, y: 642, rx: 190, ry: 120 };
+    const clamp = (value, min, max) => Math.max(min, Math.min(max, value));
+
+    // Keep the fish and paths clear of the manta silhouette.
+    function clearManta(point, margin = 1.28) {
+      const dx = (point.x - manta.x) / manta.rx;
+      const dy = (point.y - manta.y) / manta.ry;
+      const distance = Math.hypot(dx, dy);
+
+      if (distance >= 2) return point;
+
+      const radius = margin + Math.log1p(Math.exp((distance - margin) * 12)) / 12;
+      const nx = distance > 0.001 ? dx / distance : 0;
+      const ny = distance > 0.001 ? dy / distance : -1;
+
+      return {
+        x: manta.x + nx * radius * manta.rx,
+        y: manta.y + ny * radius * manta.ry
+      };
+    }
+
+    function orbitCurve(angle, now, group) {
+      const rx = (group ? 410 : 635) + 19 * Math.sin(now * 0.21 + group)
+        + 12 * Math.sin(angle * 2 - now * 0.27);
+      const ry = (group ? 190 : 132) + 15 * Math.sin(now * 0.25 + angle * 2 + group);
+      const rotation = (group ? -0.22 : -0.43) + 0.025 * Math.sin(now * 0.17 + group);
+      const x = Math.cos(angle) * rx + 17 * Math.sin(angle * 3 - now * 0.34);
+      const y = Math.sin(angle) * ry + 13 * Math.sin(angle * 3 + now * 0.29 + group);
+
+      return clearManta({
+        x: (group ? 915 : 765) + x * Math.cos(rotation) - y * Math.sin(rotation),
+        y: (group ? 340 : 365) + x * Math.sin(rotation) + y * Math.cos(rotation)
+      });
+    }
+
+    function orbitPoint(age, group) {
+      return orbitCurve(age * (group ? 0.16 : 0.13) + group * 2.4, age, group);
+    }
+
+    let seed = 413;
+
+    function random() {
+      seed = (seed * 1664525 + 1013904223) >>> 0;
+      return seed / 4294967296;
+    }
+
+    // Two orbiting schools and one that follows the pointer.
+    const school = Array.from({ length: 96 }, (_, index) => {
+      const group = index < 64 ? index % 2 : 2;
+      const offset = (random() - 0.5) * 3.1;
+      const point = group === 2 ? leader : orbitPoint(offset, group);
+      const orbitStart = orbitPoint(offset, group);
+      const orbitAhead = orbitPoint(offset + 0.1, group);
+      const fish = {
+        x: point.x + (random() - 0.5) * 40,
+        y: point.y + (random() - 0.5) * 32,
+        vx: 30,
+        vy: 0,
+        size: 14 + random() * 12,
+        phase: random() * TAU,
+        group,
+        offset,
+        heading: Math.atan2(orbitAhead.y - orbitStart.y, orbitAhead.x - orbitStart.x),
+        speed: 45,
+        turn: 0
+      };
+      fish.beat = fish.phase;
+      return fish;
+    });
+
+    const wakes = Array.from({ length: 6 }, () => ({
+      x: 1050, y: 650, vx: 0, vy: 0
+    }));
+    const wakeData = new Float32Array(24);
+
+    // WebGL moves the exposed kelp, reflections, and optical lens.
+    const vertexSource = `
+      attribute vec2 position;
+      varying vec2 uv;
+
+      void main() {
+        uv = vec2(position.x * .5 + .5, .5 - position.y * .5);
+        gl_Position = vec4(position, 0., 1.);
+      }
+    `;
+
+    const fragmentSource = `
+      precision highp float;
+      varying vec2 uv;
+      uniform sampler2D image;
+      uniform sampler2D lensImage;
+      uniform float time;
+      uniform vec4 wakes[6];
+
+      void main() {
+        vec2 p = uv;
+        float edge = smoothstep(0., .055, p.x) * smoothstep(0., .055, 1. - p.x);
+
+        float lowerBoundary = .82 - .30 * smoothstep(.65, .98, p.x);
+        float kelp = smoothstep(.66, .79, p.x)
+          * smoothstep(lowerBoundary, lowerBoundary + .07, p.y)
+          * (1. - smoothstep(.86, .92, p.y));
+        float water = smoothstep(.87, .92, p.y) * (1. - smoothstep(.965, 1., p.y));
+
+        vec2 mantaOffset = (uv * vec2(1672., 941.) - vec2(1185., 642.)) / vec2(190., 120.);
+        kelp *= smoothstep(1.10, 1.5, length(mantaOffset));
+
+        p.x += edge * kelp * .004 * sin(time * .55 + p.y * 17.);
+        p.y += edge * kelp * .002 * sin(time * .42 + p.x * 18.);
+
+        for (int i = 0; i < 6; i++) {
+          vec2 delta = uv - wakes[i].xy;
+          float distance = length(delta * vec2(1., .563));
+          float wave = exp(-distance * distance / .012);
+          float strength = length(wakes[i].zw);
+          vec2 push = wakes[i].zw * .000095;
+          float oscillation = sin(distance * 48. - time * 1.7 + float(i));
+
+          p += edge * kelp * wave * (
+            push + vec2(oscillation, -oscillation * .35) * min(.006, strength * .00007)
+          );
+        }
+
+        p.x += water * .0024 * sin(p.y * 160. - time * .9);
+        p.y += water * .0015 * sin(p.x * 37. - time * .7);
+
+        vec4 color = texture2D(image, clamp(p, vec2(.001), vec2(.999)));
+
+        vec2 center = vec2(1040. + 4. * sin(time * .16), 385. + 3. * sin(time * .21));
+        vec2 local = uv * vec2(1672., 941.) - center;
+
+        if (abs(local.x) < 275. && abs(local.y) < 275.) {
+          float breathing = 1. + .035 * sin(time * .29);
+          float angle = .12 * sin(time * .14);
+          mat2 turn = mat2(cos(angle), -sin(angle), sin(angle), cos(angle));
+
+          vec2 shift = vec2(3. * sin(time * .24), 2. * cos(time * .18));
+          vec2 coreUV = (local - shift) / (560. * breathing) + .5;
+          vec2 outerUV = turn * local / 560. + .5;
+          vec2 axesUV = local / 560. + .5;
+
+          float clarity = .5 + .5 * sin(time * .42);
+          vec2 softness = vec2((.25 + clarity * 1.9) / 1024., 0.);
+          float sharp = texture2D(lensImage, coreUV).r;
+          float soft = (
+            texture2D(lensImage, coreUV + softness).r
+            + texture2D(lensImage, coreUV - softness).r
+            + texture2D(lensImage, coreUV + softness.yx).r
+            + texture2D(lensImage, coreUV - softness.yx).r
+          ) * .25;
+
+          float core = mix(sharp, soft, clarity * .70);
+          float outer = texture2D(lensImage, outerUV).g;
+          float axes = texture2D(lensImage, axesUV).b;
+          float alpha = 1. - (1. - core) * (1. - outer * .90) * (1. - axes * .78);
+          float openness = smoothstep(.83, .98, min(color.r, min(color.g, color.b)));
+
+          color.rgb = mix(color.rgb, vec3(.25, .55, .54), alpha * openness * .82);
+        }
+
+        gl_FragColor = color;
+      }
+    `;
+
+    // Each texture channel contains one independently moving lens layer.
+    function makeLensTexture() {
+      const canvas = document.createElement("canvas");
+      canvas.width = canvas.height = 1024;
+      const lens = canvas.getContext("2d");
+
+      lens.fillStyle = "#000";
+      lens.fillRect(0, 0, 1024, 1024);
+      lens.scale(1024 / 560, 1024 / 560);
+      lens.translate(280, 280);
+      lens.globalCompositeOperation = "lighter";
+
+      const field = lens.createRadialGradient(-8, 5, 4, 0, 0, 148);
+      field.addColorStop(0, "rgba(255,0,0,.22)");
+      field.addColorStop(0.52, "rgba(255,0,0,.18)");
+      field.addColorStop(1, "rgba(255,0,0,0)");
+
+      lens.fillStyle = field;
+      lens.beginPath();
+      lens.arc(0, 0, 148, 0, TAU);
+      lens.fill();
+
+      for (let i = 0; i < 58; i++) {
+        const u = i / 57;
+        const radius = 5 + 145 * u ** 1.55;
+        lens.strokeStyle = `rgba(255,0,0,${0.23 + u * 0.13})`;
+        lens.lineWidth = 0.45 + u * 0.16;
+        lens.beginPath();
+        lens.ellipse(-2 + u * 3, 2 - u * 2, radius, radius * (0.976 + u * 0.02), 0, 0, TAU);
+        lens.stroke();
+      }
+
+      const rings = [
+        [0, 0, 155, 149, 0.02, 0.43],
+        [-7, -6, 164, 162, -0.10, 0.37],
+        [9, -9, 176, 166, 0.18, 0.35],
+        [-14, -13, 185, 176, -0.19, 0.40],
+        [13, 8, 201, 168, 0.43, 0.32],
+        [-18, -12, 211, 190, 0.29, 0.36],
+        [7, -13, 229, 181, -0.49, 0.38],
+        [-10, -20, 237, 213, 0.30, 0.30],
+        [22, 6, 246, 170, -0.61, 0.32]
+      ];
+
+      for (const [x, y, rx, ry, angle, opacity] of rings) {
+        lens.strokeStyle = `rgba(0,255,0,${opacity})`;
+        lens.lineWidth = 0.7;
+        lens.beginPath();
+        lens.ellipse(x, y, rx, ry, angle, 0, TAU);
+        lens.stroke();
+      }
+
+      lens.strokeStyle = "rgba(0,0,255,.43)";
+      lens.lineWidth = 0.65;
+      lens.beginPath();
+      lens.moveTo(-263, 0);
+      lens.lineTo(263, 0);
+      lens.moveTo(-7, -262);
+      lens.lineTo(-7, 262);
+      lens.stroke();
+
+      lens.strokeStyle = "rgba(0,0,255,.23)";
+      lens.lineWidth = 0.45;
+      lens.beginPath();
+      lens.moveTo(-236, -19);
+      lens.lineTo(232, -19);
+      lens.moveTo(15, -231);
+      lens.lineTo(15, 240);
+      lens.stroke();
+
+      return canvas;
+    }
+
+    function compileShader(type, sourceCode) {
+      const shader = gl.createShader(type);
+      gl.shaderSource(shader, sourceCode);
+      gl.compileShader(shader);
+      if (!gl.getShaderParameter(shader, gl.COMPILE_STATUS)) {
+        throw new Error(gl.getShaderInfoLog(shader));
+      }
+      return shader;
+    }
+
+    function loadTexture(unit, bitmap, mipmaps = false) {
+      gl.activeTexture(gl.TEXTURE0 + unit);
+      gl.bindTexture(gl.TEXTURE_2D, gl.createTexture());
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+      gl.texParameteri(
+        gl.TEXTURE_2D,
+        gl.TEXTURE_MIN_FILTER,
+        mipmaps ? gl.LINEAR_MIPMAP_LINEAR : gl.LINEAR
+      );
+      gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, bitmap);
+      if (mipmaps) gl.generateMipmap(gl.TEXTURE_2D);
+    }
+
+    function initArtwork() {
+      try {
+        gl = art.getContext("webgl", {
+          alpha: false,
+          antialias: false,
+          preserveDrawingBuffer: true,
+          powerPreference: "low-power"
+        });
+
+        if (gl) {
+          program = gl.createProgram();
+          gl.attachShader(program, compileShader(gl.VERTEX_SHADER, vertexSource));
+          gl.attachShader(program, compileShader(gl.FRAGMENT_SHADER, fragmentSource));
+          gl.linkProgram(program);
+
+          if (!gl.getProgramParameter(program, gl.LINK_STATUS)) {
+            throw new Error(gl.getProgramInfoLog(program));
+          }
+
+          gl.useProgram(program);
+          gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer());
+          gl.bufferData(
+            gl.ARRAY_BUFFER,
+            new Float32Array([-1, -1, 1, -1, -1, 1, -1, 1, 1, -1, 1, 1]),
+            gl.STATIC_DRAW
+          );
+
+          const position = gl.getAttribLocation(program, "position");
+          gl.enableVertexAttribArray(position);
+          gl.vertexAttribPointer(position, 2, gl.FLOAT, false, 0, 0);
+
+          loadTexture(0, source);
+          loadTexture(1, makeLensTexture(), true);
+          gl.uniform1i(gl.getUniformLocation(program, "image"), 0);
+          gl.uniform1i(gl.getUniformLocation(program, "lensImage"), 1);
+          timeUniform = gl.getUniformLocation(program, "time");
+          wakesUniform = gl.getUniformLocation(program, "wakes[0]");
+        }
+      } catch (error) {
+        console.error(error);
+        gl = null;
+        program = null;
+      }
+
+      // The original image stays visible when WebGL is unavailable.
+      art.style.display = gl ? "block" : "none";
+      ready = true;
+      resize();
+    }
+
+    function resize() {
+      const rect = stage.getBoundingClientRect();
+      const scale = Math.max(rect.width / WIDTH, rect.height / HEIGHT);
+      const width = WIDTH * scale;
+      const height = HEIGHT * scale;
+      const density = Math.min(window.devicePixelRatio || 1, 2);
+
+      world.style.inset = "auto";
+      world.style.width = `${width}px`;
+      world.style.height = `${height}px`;
+      world.style.left = `${(rect.width - width) / 2}px`;
+      world.style.top = `${(rect.height - height) / 2}px`;
+
+      for (const canvas of [art, life]) {
+        canvas.width = Math.max(1, Math.round(width * density));
+        canvas.height = Math.max(1, Math.round(height * density));
+      }
+
+      if (gl) gl.viewport(0, 0, art.width, art.height);
+      draw();
+    }
+
+    function steer(fish, dx, dy, dt) {
+      const angle = Math.atan2(dy, dx) - fish.heading;
+      const error = Math.atan2(Math.sin(angle), Math.cos(angle));
+      const turn = clamp(error * 3.6, -1.85, 1.85);
+
+      fish.turn += (turn - fish.turn) * (1 - Math.exp(-dt * 4.2));
+      fish.heading += fish.turn * dt;
+
+      const maxSpeed = fish.group === 2 ? 240 : 145;
+      const speed = clamp(Math.hypot(dx, dy), 22, maxSpeed)
+        * (1 - 0.16 * Math.min(1, Math.abs(error)));
+
+      fish.speed += (speed - fish.speed) * (1 - Math.exp(-dt * 1.45));
+      fish.vx = Math.cos(fish.heading) * fish.speed;
+      fish.vy = Math.sin(fish.heading) * fish.speed;
+      fish.x += fish.vx * dt;
+      fish.y += fish.vy * dt;
+      fish.beat += dt * (5.5 + fish.speed * 0.041);
+    }
+
+    function moveLeader(dt) {
+      const target = pointer.on
+        ? { x: clamp(pointer.x, 100, 1570), y: clamp(pointer.y, 75, 830) }
+        : orbitPoint(time + 9, 1);
+      const goal = clearManta(target, 1.45);
+
+      let vx = (goal.x - leader.x) * 1.35;
+      let vy = (goal.y - leader.y) * 1.35;
+      const speed = Math.hypot(vx, vy);
+
+      if (speed > 210) {
+        vx *= 210 / speed;
+        vy *= 210 / speed;
+      }
+
+      const ease = 1 - Math.exp(-dt * 2);
+      leader.vx += (vx - leader.vx) * ease;
+      leader.vy += (vy - leader.vy) * ease;
+      leader.x += leader.vx * dt;
+      leader.y += leader.vy * dt;
+
+      if (Math.hypot(leader.vx, leader.vy) > 8) {
+        const angle = Math.atan2(leader.vy, leader.vx) - leader.heading;
+        leader.heading += Math.atan2(Math.sin(angle), Math.cos(angle))
+          * (1 - Math.exp(-dt * 1.6));
+      }
+    }
+
+    function advance(dt) {
+      moveLeader(dt);
+      const previous = school.map(fish => ({ ...fish }));
+      const centers = Array.from({ length: 3 }, () => ({ x: 0, y: 0, vx: 0, vy: 0 }));
+
+      for (const fish of previous) {
+        const center = centers[fish.group];
+        center.x += fish.x / 32;
+        center.y += fish.y / 32;
+        center.vx += fish.vx / 32;
+        center.vy += fish.vy / 32;
+      }
+
+      school.forEach((fish, index) => {
+        let dx, dy;
+
+        if (fish.group === 2) {
+          const angle = fish.phase + time * 0.38;
+          const spread = 34 + Math.abs(fish.offset) * 28;
+          const x = Math.cos(angle) * spread;
+          const y = Math.sin(angle) * spread * 0.55;
+          const cos = Math.cos(leader.heading);
+          const sin = Math.sin(leader.heading);
+          const targetX = leader.x + x * cos - y * sin;
+          const targetY = leader.y + x * sin + y * cos;
+          dx = (targetX - fish.x) * 1.75 + leader.vx;
+          dy = (targetY - fish.y) * 1.75 + leader.vy;
+        } else {
+          const target = orbitPoint(time + fish.offset, fish.group);
+          const ahead = orbitPoint(time + fish.offset + 0.18, fish.group);
+          dx = (ahead.x - target.x) / 0.18 + (target.x - fish.x) * 0.62;
+          dy = (ahead.y - target.y) / 0.18 + (target.y - fish.y) * 0.62;
+        }
+
+        let vx = 0;
+        let vy = 0;
+        let neighbors = 0;
+
+        for (let i = 0; i < previous.length; i++) {
+          if (i === index) continue;
+          const other = previous[i];
+          const x = fish.x - other.x;
+          const y = fish.y - other.y;
+          const distance = Math.hypot(x, y);
+
+          if (distance < 85 && other.group === fish.group) {
+            vx += other.vx;
+            vy += other.vy;
+            neighbors++;
+          }
+
+          if (distance < 24 && distance > 0.1) {
+            const separation = (24 - distance) * 1.05 / distance;
+            dx += x * separation;
+            dy += y * separation;
+          }
+        }
+
+        if (neighbors) {
+          dx = dx * 0.84 + vx / neighbors * 0.16;
+          dy = dy * 0.84 + vy / neighbors * 0.16;
+        }
+
+        dx += Math.cos(time * 0.65 + fish.phase) * 7;
+        dy += Math.sin(time * 0.58 + fish.phase) * 9;
+        dx += (Math.max(0, 80 - fish.x) - Math.max(0, fish.x - 1580)) * 1.3;
+        dy += (Math.max(0, 55 - fish.y) - Math.max(0, fish.y - 845)) * 1.3;
+
+        const mx = (fish.x - manta.x) / manta.rx;
+        const my = (fish.y - manta.y) / manta.ry;
+        const distance = Math.hypot(mx, my);
+
+        if (distance < 1.8 && distance > 0.01) {
+          const push = (1.8 - distance) * 95 / distance;
+          dx += mx * push;
+          dy += my * push;
+        }
+
+        steer(fish, dx, dy, dt);
+
+        if (Math.hypot((fish.x - manta.x) / manta.rx, (fish.y - manta.y) / manta.ry) < 1.18) {
+          const point = clearManta(fish, 1.2);
+          fish.x = point.x;
+          fish.y = point.y;
+        }
+      });
+
+      const movers = [...centers, school[19], school[51], school[80]];
+      const ease = 1 - Math.exp(-dt * 1.8);
+
+      movers.forEach((mover, i) => {
+        const wake = wakes[i];
+        wake.x += (mover.x - wake.x) * ease;
+        wake.y += (mover.y - wake.y) * ease;
+        wake.vx += (mover.vx - wake.vx) * ease;
+        wake.vy += (mover.vy - wake.vy) * ease;
+      });
+    }
+
+    function spine(fish, u) {
+      const tail = 1 - u;
+      return fish.size * tail ** 2
+        * (0.075 * Math.sin(fish.beat - tail * 5.2) + 0.11 * fish.turn);
+    }
+
+    function drawFish(fish) {
+      if (!baitImage.naturalWidth) return;
+
+      const slices = 12;
+      const sourceWidth = baitImage.naturalWidth;
+      const sourceHeight = baitImage.naturalHeight;
+      const height = fish.size * sourceHeight / sourceWidth;
+
+      ctx.save();
+      ctx.translate(fish.x, fish.y);
+      ctx.rotate(fish.heading);
+      ctx.globalAlpha = 0.73;
+
+      for (let i = 0; i < slices; i++) {
+        const u = (i + 0.5) / slices;
+        const slope = (spine(fish, u + 0.01) - spine(fish, u - 0.01)) / (0.02 * fish.size);
+
+        ctx.save();
+        ctx.translate((u - 0.5) * fish.size, spine(fish, u));
+        ctx.rotate(Math.atan(slope));
+        ctx.drawImage(
+          baitImage,
+          i * sourceWidth / slices, 0, sourceWidth / slices, sourceHeight,
+          -fish.size / slices / 2, -height / 2, fish.size / slices + 0.24, height
+        );
+        ctx.restore();
+      }
+
+      ctx.restore();
+    }
+
+    function drawOrbitPath(group, now, steps, stroke, width) {
+      ctx.beginPath();
+
+      for (let i = 0; i <= steps; i++) {
+        const point = orbitCurve(i / steps * TAU, now, group);
+        if (i === 0) ctx.moveTo(point.x, point.y);
+        else ctx.lineTo(point.x, point.y);
+      }
+
+      ctx.strokeStyle = stroke;
+      ctx.lineWidth = width;
+      ctx.stroke();
+    }
+
+    function drawOrbits() {
+      ctx.lineCap = "round";
+      ctx.lineJoin = "round";
+
+      for (let group = 0; group < 2; group++) {
+        drawOrbitPath(
+          group, time, 210,
+          group ? "rgba(70,145,144,.23)" : "rgba(188,192,10,.47)",
+          group ? 0.65 : 0.9
+        );
+
+        for (let i = 1; i < 100; i++) {
+          const age = (100 - i) * 0.1;
+          const a = orbitPoint(time - age, group);
+          const b = orbitPoint(time - age + 0.1, group);
+          const u = i / 100;
+
+          ctx.beginPath();
+          ctx.moveTo(a.x, a.y);
+          ctx.lineTo(b.x, b.y);
+          ctx.strokeStyle = group
+            ? `rgba(48,140,143,${0.30 * u * u})`
+            : `rgba(197,198,0,${0.82 * u * u})`;
+          ctx.lineWidth = group ? 0.6 + u : 0.5 + 2 * u * u;
+          ctx.stroke();
+        }
+
+        drawOrbitPath(
+          group, time - 1.2, 100,
+          group ? "rgba(110,169,160,.09)" : "rgba(191,194,21,.15)",
+          0.45
+        );
+
+        const head = orbitPoint(time, group);
+        ctx.beginPath();
+        ctx.arc(head.x, head.y, group ? 2.4 : 3.8, 0, TAU);
+        ctx.fillStyle = group ? "rgba(62,143,140,.62)" : "rgba(194,194,13,.9)";
+        ctx.fill();
+      }
+    }
+
+    function draw() {
+      if (!ready) return;
+
+      if (gl && program) {
+        wakes.forEach((wake, i) => {
+          wakeData.set([wake.x / WIDTH, wake.y / HEIGHT, wake.vx, wake.vy], i * 4);
+        });
+        gl.useProgram(program);
+        gl.uniform1f(timeUniform, time);
+        gl.uniform4fv(wakesUniform, wakeData);
+        gl.drawArrays(gl.TRIANGLES, 0, 6);
+      }
+
+      ctx.setTransform(1, 0, 0, 1, 0, 0);
+      ctx.clearRect(0, 0, life.width, life.height);
+      ctx.scale(life.width / WIDTH, life.height / HEIGHT);
+
+      ctx.save();
+      ctx.beginPath();
+      ctx.rect(0, 0, WIDTH, HEIGHT);
+      ctx.ellipse(manta.x, manta.y, manta.rx * 1.1, manta.ry * 1.1, 0, 0, TAU);
+      ctx.clip("evenodd");
+      drawOrbits();
+      school.forEach(drawFish);
+      ctx.restore();
+
+      for (let i = 0; i < 4; i++) {
+        const phase = (time * 0.027 + i * 0.25) % 1;
+        const radius = 110 + phase * 680;
+        ctx.beginPath();
+        ctx.ellipse(892, 857, radius, radius * 0.12, 0, 0, TAU);
+        ctx.strokeStyle = `rgba(56,140,137,${Math.sin(phase * Math.PI) * 0.07})`;
+        ctx.lineWidth = 0.8;
+        ctx.stroke();
+      }
+    }
+
+    function frame(now) {
+      const dt = lastFrame ? Math.min((now - lastFrame) / 1000, 0.045) : 0;
+      lastFrame = now;
+
+      if (!document.hidden && ready && !paused) {
+        time += dt;
+        advance(dt);
+        draw();
+      }
+
+      requestAnimationFrame(frame);
+    }
+
+    function movePointer(event) {
+      const rect = world.getBoundingClientRect();
+      pointer.x = clamp((event.clientX - rect.left) * WIDTH / rect.width, 0, WIDTH);
+      pointer.y = clamp((event.clientY - rect.top) * HEIGHT / rect.height, 0, HEIGHT);
+      pointer.on = true;
+    }
+
+    stage.addEventListener("pointermove", movePointer);
+    stage.addEventListener("pointerdown", movePointer);
+    stage.addEventListener("pointerleave", () => {
+      pointer.on = false;
+    });
+
+    document.addEventListener("keydown", event => {
+      if (event.code !== "Space") return;
+      if (event.target.closest("textarea, input, button, [contenteditable]")) return;
+
+      event.preventDefault();
+      paused = !paused;
+      draw();
+    });
+
+    reducedMotion.addEventListener("change", event => {
+      paused = event.matches;
+      draw();
+    });
+
+    document.addEventListener("visibilitychange", () => {
+      lastFrame = 0;
+    });
+
+    art.addEventListener("webglcontextlost", event => {
+      event.preventDefault();
+      art.style.display = "none";
+      gl = null;
+      program = null;
+    });
+
+    art.addEventListener("webglcontextrestored", initArtwork);
+
+    new ResizeObserver(resize).observe(stage);
+    baitImage.onload = draw;
+    baitImage.src = "./assets/baitfish.png";
+
+    if (source.complete && source.naturalWidth) {
+      initArtwork();
+    } else {
+      source.addEventListener("load", initArtwork, { once: true });
+    }
+
+    requestAnimationFrame(frame);
+
+    // Local chat demo. The form displays a preset reply.
+    const form = document.getElementById("chat-form");
+    const input = document.getElementById("visitor-message");
+    const response = document.getElementById("portrait-response");
+    const status = document.getElementById("chat-status");
+    const send = document.getElementById("send-message");
+    let busy = false;
+
+    function updateSendButton() {
+      send.disabled = busy || !input.value.trim();
+    }
+
+    input.addEventListener("input", updateSendButton);
+    input.addEventListener("keydown", event => {
+      if (event.key === "Enter" && !event.shiftKey && !event.isComposing) {
+        event.preventDefault();
+        if (!send.disabled) form.requestSubmit();
+      }
+    });
+
+    form.addEventListener("submit", async event => {
+      event.preventDefault();
+      if (busy || !input.value.trim()) return;
+
+      busy = true;
+      updateSendButton();
+      response.setAttribute("aria-busy", "true");
+      status.textContent = "Receiving…";
+
+      await new Promise(resolve => setTimeout(resolve, 500));
+
+      response.textContent = "Your message came through. Once the chatbot is connected, my response will appear here.";
+      response.removeAttribute("aria-busy");
+      status.textContent = "Demo · not connected";
+      busy = false;
+      updateSendButton();
+    });
+  </script>
+  <p class="credit corner">Tiansheng Wang · ArtCenter College of Design · 2026 Fall</p>
+</body>
+</html>
