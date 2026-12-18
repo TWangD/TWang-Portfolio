@@ -17,8 +17,7 @@ accd-2026-fall/                    ACCD 2026 Fall (term page)
     politics-of-photographic-heritage/   Research paper on the Hasselblad 907X & CFV 100C, with a PDF download
   gmdp-516-01/                     GMDP-516-01: the weekly sites, numbered by week on the cards
     first-html/                    Week 1: Hello World and a fish made of text
-    fan-fan/                       Week 2: one page, three layouts (in-class/: Intro to CSS)
-    my-cat-gallery/                Week 3: JavaScript photo gallery (in-class/: Intro to JavaScript)
+    fan-fan/                       Weeks 2 and 3: one page, three layouts, with the JavaScript photo gallery (in-class/: Intro to CSS, in-class-javascript/: Intro to JavaScript)
     chaotic-bounce-and-the-struggle/   Week 4: p5.js sketch with sound (in-class/: the first sketch)
     time-and-oscillation/          Week 5: p5.js motion study (in-class/: Rotation)
     power-budget/                  Week 7: interactive PC power builder
@@ -50,7 +49,7 @@ accd-2026-fall/                    ACCD 2026 Fall (term page)
 | `tools/` | Scripts that generated Project 3's graphics |
 
 ### GMDP-516-01
-These pages were first published in the `WEBSite` repo (`W1/` to `W14/`) with a different look each week. Here they share the archive's scheme: the page around each piece is aluminum, black and hairlines, and the pieces themselves (sketches, photos) keep their own colours. Power Budget and Gesture Player are interfaces, so their drawings were turned to black and grey too. An in-class exercise sits in its project's `in-class/` folder and is linked from the foot of the project page. Week 12 was an earlier copy of Touch Bloom, so it is archived once. Week 9 was an early version of Portrait in the Cyber Space, which is archived under GMDP-549A-01, so it is not repeated here.
+These pages were first published in the `WEBSite` repo (`W1/` to `W14/`) with a different look each week. Here they share the archive's scheme: the page around each piece is aluminum, black and hairlines, and the pieces themselves (sketches, photos) keep their own colours. Power Budget and Gesture Player are interfaces, so their drawings were turned to black and grey too. An in-class exercise sits in its project's `in-class/` folder and is linked from the foot of the project page. Week 12 was an earlier copy of Touch Bloom, so it is archived once. Week 3's My Cat Gallery is part of the Fan Fan page; `my-cat-gallery/` only forwards there. Week 9 was an early version of Portrait in the Cyber Space, which is archived under GMDP-549A-01, so it is not repeated here.
 
 ### Old addresses
 The pages first lived at `project-1/`, `project-2/`, `project-3/` (with `process/` and `simulator/`), `take-me-to-a-space/` and `gmdp-504/`. Each of those folders now holds only a small page that forwards to the new address, so links already shared keep working. Take Me To A Place was first published as `take-me-to-a-space/`; `accd-2026-fall/gmdp-548a-01/take-me-to-a-space/` forwards to it too. The class folders (`accd-2026-fall/gmdp-549a-01/` etc.) likewise only forward to that class's section on the term page.
