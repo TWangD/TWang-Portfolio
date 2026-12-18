@@ -45,11 +45,12 @@ ol.steps{list-style:none;margin:0;padding:0;border-top:1px solid #000}
 ol.steps li{display:grid;grid-template-columns:3em minmax(0,1fr);gap:12px;padding:12px 0;border-bottom:1px solid rgba(0,0,0,.18);font-size:15px;line-height:1.5}
 ol.steps b{font:300 26px/1 "Big Shoulders Display",sans-serif}
 ol.steps em{font-style:normal;font-weight:600}
+.films{display:grid;grid-template-columns:minmax(0,256fr) minmax(0,81fr);gap:clamp(12px,1.4vw,24px)}
 .gallery{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:clamp(12px,1.4vw,24px)}
 .gallery img{aspect-ratio:3/4;object-fit:cover}
 footer{margin-top:clamp(56px,7vw,96px);padding-top:16px;border-top:2.5px solid #000;display:flex;flex-wrap:wrap;gap:12px 32px;justify-content:space-between}
 @media (max-width:800px){
- .hero,.cols{grid-template-columns:1fr}
+ .hero,.cols,.films{grid-template-columns:1fr}
  .hero figure:first-child{grid-row:auto}
  .gallery{grid-template-columns:1fr 1fr}
  dl div{grid-template-columns:7em minmax(0,1fr)}
@@ -81,10 +82,16 @@ footer{margin-top:clamp(56px,7vw,96px);padding-top:16px;border-top:2.5px solid #
 </section>
 
 <section>
- <figure>
-  <video src="img/shadow.mp4" poster="img/shadow-poster.jpg" autoplay muted loop playsinline width="1280" height="720" aria-label="Video: moving around the installation as the shadow shifts on the wall."></video>
-  <img class="vposter" src="img/shadow-poster.jpg" alt="The installation and its shadow on the wall." style="display:none">
- </figure>
+ <div class="films">
+  <figure>
+   <video src="img/shadow.mp4" poster="img/shadow-poster.jpg" autoplay muted loop playsinline width="1280" height="720" aria-label="Video: moving around the installation as the shadow shifts on the wall."></video>
+   <img class="vposter" src="img/shadow-poster.jpg" alt="The installation and its shadow on the wall." style="display:none">
+  </figure>
+  <figure>
+   <video src="img/walkaround.mp4" poster="img/walkaround-poster.jpg" autoplay muted loop playsinline preload="metadata" width="720" height="1280" aria-label="Video: a slow pass up close, from the whole stand to the ice in the funnel and the beaker of lake water."></video>
+   <img class="vposter" src="img/walkaround-poster.jpg" alt="The lit stand with its shadow on the wall behind." style="display:none">
+  </figure>
+ </div>
 </section>
 
 <section>
