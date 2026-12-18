@@ -12,7 +12,7 @@ accd-2026-fall/                    ACCD 2026 Fall (term page)
     portrait-in-the-cyber-space/   Project 2: Portrait in the Cyber Space
     index-instruction/             Project 3: Index / Instruction poster (P3 Drawing Systems)
   gmdp-548a-01/                    GMDP-548A-01
-    take-me-to-a-space/            Take Me To A Space, a table installation about Big Bear Lake
+    take-me-to-a-place/            Take Me To A Place, a table installation about Big Bear Lake
   gmdp-504-01/                     GMDP-504-01
     politics-of-photographic-heritage/   Research paper on the Hasselblad 907X & CFV 100C, with a PDF download
 ```
@@ -38,7 +38,7 @@ accd-2026-fall/                    ACCD 2026 Fall (term page)
 | `tools/` | Scripts that generated Project 3's graphics |
 
 ### Old addresses
-The pages first lived at `project-1/`, `project-2/`, `project-3/` (with `process/` and `simulator/`), `take-me-to-a-space/` and `gmdp-504/`. Each of those folders now holds only a small page that forwards to the new address, so links already shared keep working. The class folders (`accd-2026-fall/gmdp-549a-01/` etc.) likewise only forward to that class's section on the term page.
+The pages first lived at `project-1/`, `project-2/`, `project-3/` (with `process/` and `simulator/`), `take-me-to-a-space/` and `gmdp-504/`. Each of those folders now holds only a small page that forwards to the new address, so links already shared keep working. Take Me To A Place was first published as `take-me-to-a-space/`; `accd-2026-fall/gmdp-548a-01/take-me-to-a-space/` forwards to it too. The class folders (`accd-2026-fall/gmdp-549a-01/` etc.) likewise only forward to that class's section on the term page.
 
 ### Project folders
 **castaic-lake/**: `index.html` is the poster page with all styles; `js/` holds map data (`map-data.js`), drawing code and the poster animation (`poster.js`); `assets/` holds terrain and depth data (JSON).
