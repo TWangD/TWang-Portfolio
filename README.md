@@ -23,7 +23,6 @@ accd-2026-fall/                    ACCD 2026 Fall (term page)
     time-and-oscillation/          Week 5: p5.js motion study (in-class/: Rotation)
     power-budget/                  Week 7: interactive PC power builder
     gesture-player/                Week 8: hand-gesture music player (in-class/: Hand Pose Game)
-    portrait-in-the-cyber-space/   Week 9: the first, animated version of the portrait
     push-turn-blink/               Week 10: one LED, one button, one knob on an ESP32
     touch-bloom/                   Weeks 12 and 13: four sensors steering a flower in Processing
     air-synth/                     Week 14: a French horn in a box, played in the air
@@ -51,7 +50,7 @@ accd-2026-fall/                    ACCD 2026 Fall (term page)
 | `tools/` | Scripts that generated Project 3's graphics |
 
 ### GMDP-516-01
-These pages were first published in the `WEBSite` repo (`W1/` to `W14/`) with a different look each week. Here they share the archive's scheme: the page around each piece is aluminum, black and hairlines, and the pieces themselves (sketches, photos, the Portrait artwork) keep their own colours. Power Budget and Gesture Player are interfaces, so their drawings were turned to black and grey too. An in-class exercise sits in its project's `in-class/` folder and is linked from the foot of the project page. Week 12 was an earlier copy of Touch Bloom, so it is archived once.
+These pages were first published in the `WEBSite` repo (`W1/` to `W14/`) with a different look each week. Here they share the archive's scheme: the page around each piece is aluminum, black and hairlines, and the pieces themselves (sketches, photos) keep their own colours. Power Budget and Gesture Player are interfaces, so their drawings were turned to black and grey too. An in-class exercise sits in its project's `in-class/` folder and is linked from the foot of the project page. Week 12 was an earlier copy of Touch Bloom, so it is archived once. Week 9 was an early version of Portrait in the Cyber Space, which is archived under GMDP-549A-01, so it is not repeated here.
 
 ### Old addresses
 The pages first lived at `project-1/`, `project-2/`, `project-3/` (with `process/` and `simulator/`), `take-me-to-a-space/` and `gmdp-504/`. Each of those folders now holds only a small page that forwards to the new address, so links already shared keep working. Take Me To A Place was first published as `take-me-to-a-space/`; `accd-2026-fall/gmdp-548a-01/take-me-to-a-space/` forwards to it too. The class folders (`accd-2026-fall/gmdp-549a-01/` etc.) likewise only forward to that class's section on the term page.
