@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>First HTML · GMDP-516-01 · ACCD 2026 Fall · TWang Work Archive</title>
+<meta name="description" content="First HTML: the first page written for the class, and a fish drawn with nothing but the word FISH.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@300;600&family=Inter+Tight:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../../css/project.css?v=1">
+<style>
+.hello,.fish{aspect-ratio:4/3;display:grid;place-items:center}
+.hello{font:600 clamp(40px,6vw,110px)/.88 "Big Shoulders Display","Arial Narrow",sans-serif}
+.fish pre{margin:0;padding:0;border:0;background:none;overflow:hidden;font-size:clamp(5px,.82vw,13px);line-height:1.25;font-weight:600}
+@media (max-width:800px){.fish pre{font-size:clamp(5px,1.75vw,13px)}}
+</style>
+</head>
+<body>
+<header>
+ <a class="back" href="../../#gmdp-516-01">← ACCD 2026 Fall</a>
+ <h1>First HTML</h1>
+ <div class="bar"></div>
+</header>
+
+<section>
+ <dl>
+  <div><dt>Course</dt><dd>GMDP-516-01, ACCD 2026 Fall</dd></div>
+  <div><dt>Week</dt><dd>1</dd></div>
+  <div><dt>Brief</dt><dd>A first HTML page, then a picture made only of text</dd></div>
+ </dl>
+</section>
+
+<section class="cols">
+ <figure>
+  <div class="frame hello">HELLO WORLD</div>
+  <figcaption><b>01</b>&nbsp; The first page: one line of text.</figcaption>
+ </figure>
+ <figure>
+  <div class="frame fish"><pre role="img" aria-label="A fish swimming left, its body and tail built from the word FISH repeated.">
+                         FISH
+                    FISHFISHFISH
+               FISHFISHFISHFISHFISH
+           FISHFISHFISHFISHFISHFISHFISH
+        FISHFISHFISHFISHFISHFISHFISHFISHFISH
+      FISHFISHFISHFISHFISHFISHFISHFISHFISHFISH                     FISH
+     FISHFISHFISHFISHFISHFISHFISHFISHFISHFISHFISH              FISHFISH
+    FISHFISHFISHFISHFISHFISHFISHFISHFISHFISHFISHFISH       FISHFISHFISH
+   FISHFISHFISHFISHFISHFISHFISHFISHFISHFISHFISHFISHFISHFISHFISHFISHFISH
+   FISHFISHFISHFISHFISHFISHFISHFISHFISHFISHFISHFISHFISHFISHFISHFISHFISH
+    FISHFISHFISHFISHFISHFISHFISHFISHFISHFISHFISHFISH       FISHFISHFISH
+     FISHFISHFISHFISHFISHFISHFISHFISHFISHFISHFISH              FISHFISH
+       FISHFISHFISHFISHFISHFISHFISHFISHFISHFISH                    FISH
+          FISHFISHFISHFISHFISHFISHFISHFISH
+              FISHFISHFISHFISHFISH
+</pre></div>
+  <figcaption><b>02</b>&nbsp; Visual: a fish typed in a &lt;pre&gt; block.</figcaption>
+ </figure>
+</section>
+
+<footer>
+ 
+ <span class="credit">Tiansheng Wang · ArtCenter College of Design · 2026 Fall</span>
+</footer>
+</body>
+</html>

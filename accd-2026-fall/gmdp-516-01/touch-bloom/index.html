@@ -1,0 +1,243 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Touch Bloom · GMDP-516-01 · ACCD 2026 Fall · TWang Work Archive</title>
+<meta name="description" content="Touch Bloom: touch, distance and light steer a flower of light in Processing, through an ESP32.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@300;600&family=Inter+Tight:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../../css/project.css?v=1">
+<style>
+/* The YouTube links and the GitHub link are set in the script at the bottom of this file. */
+h2{display:block}
+h2 .num{display:block;margin-bottom:10px;font:600 11px/1.3 "Inter Tight",sans-serif;letter-spacing:.12em;text-transform:uppercase}
+h1 .dot{display:inline-block;width:.34em;height:.34em;border-radius:50%;background:#000;vertical-align:.1em;margin-left:.14em;transition:opacity .05s}
+h1 .dot.off{opacity:.12}
+.actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:clamp(20px,2.4vw,32px)}
+.morse-readout{margin-top:14px;font:600 11px/1.3 "Inter Tight",sans-serif;letter-spacing:.12em;text-transform:uppercase;color:rgba(0,0,0,.6)}
+header+section{margin-top:clamp(28px,3vw,48px)}
+.grid{display:grid;gap:clamp(20px,3vw,48px);grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:start}
+.video.vertical{margin:0 auto}
+details.code{margin-top:24px}
+details.code pre{margin:0 0 16px;max-height:520px}
+.code-links{display:flex;gap:18px;padding:0 0 12px;font-size:14px}
+.ph{display:grid;place-items:center;min-height:240px;padding:24px;text-align:center;border:1px dashed rgba(0,0,0,.4);font:600 11px/1.3 "Inter Tight",sans-serif;letter-spacing:.12em;text-transform:uppercase}
+@media (max-width:760px){.grid{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+
+<header>
+ <a class="back" href="../../#gmdp-516-01">← ACCD 2026 Fall</a>
+ <h1>Touch Bloom<span class="dot" aria-hidden="true"></span></h1>
+ <div class="bar"></div>
+ <p class="pitch">Touch, distance and light steer a flower of light in Processing, through an ESP32. Work in progress: the light channel is running.</p>
+<div class="actions">
+   <a class="btn primary" id="repo-link" href="#" target="_blank" rel="noopener">View code on GitHub</a>
+   <a class="btn" href="#video">Watch it run</a>
+   <a class="btn" href="#build">How it's built</a>
+ </div>
+ <nav class="jump label" aria-label="Sections">
+  <a href="#idea">Idea</a>
+  <a href="#build">Build</a>
+  <a href="#serial">Serial</a>
+  <a href="#video">Video</a>
+  <a href="#process">Process</a>
+ </nav>
+</header>
+
+<section>
+ <dl>
+  <div><dt>Course</dt><dd>GMDP-516-01, ACCD 2026 Fall</dd></div>
+  <div><dt>Week</dt><dd>12 and 13</dd></div>
+  <div><dt>Brief</dt><dd>Multi-channel controller</dd></div>
+  <div><dt>Built with</dt><dd>Adafruit HUZZAH32 ESP32 Feather, the Arduino IDE and Processing</dd></div>
+ </dl>
+</section>
+
+
+<main>
+
+<section id="idea">
+  <div class="wrap">
+    <h2><span class="num">THE IDEA</span>Four values, one picture</h2>
+    <ul class="pts">
+      <li>The ESP32 reads four sensors and sends all four values to the computer in one line of text</li>
+      <li>A Processing sketch splits the line and gives each value its own job</li>
+      <li>No knobs or buttons: the sensors are bare touch pads, an ultrasonic distance sensor and a light sensor</li>
+    </ul>
+    <table>
+      <tr><th>Channel</th><th>Sensor</th><th>What it changes</th></tr>
+      <tr><td>1</td><td>Touch pad</td><td>number of petals (3 to 24)</td></tr>
+      <tr><td>2</td><td>Touch pad</td><td>colour</td></tr>
+      <tr><td>3</td><td>Ultrasonic distance sensor</td><td>size of the bloom and length of the trails</td></tr>
+      <tr><td>4</td><td>Photoresistor (light)</td><td>spin speed and twist</td></tr>
+    </table>
+  </div>
+</section>
+
+<section id="build">
+  <div class="wrap">
+    <h2><span class="num">THE BUILD</span>Hardware &amp; wiring</h2>
+    <div class="grid">
+      <figure>
+        <img src="images/build.jpg" alt="The breadboard with the ESP32 Feather, jumper wires, the photoresistor and the ultrasonic distance sensor" loading="lazy">
+        <figcaption>Everything wired up: touch pad wires, ultrasonic sensor and photoresistor.</figcaption>
+      </figure>
+      <div>
+        <h3 style="margin-top:0">Parts</h3>
+        <ul class="pts">
+          <li>Adafruit HUZZAH32 ESP32 Feather</li>
+          <li>Half-size breadboard, jumper wires</li>
+          <li>2 touch pads (jumper wires taped to foil)</li>
+          <li>RCWL-1601 3V ultrasonic distance sensor</li>
+          <li>Photoresistor (CdS photocell) + 10 kΩ resistor</li>
+        </ul>
+        <h3>Connections</h3>
+        <table>
+          <tr><th>Part</th><th>Feather pin</th></tr>
+          <tr><td>Touch pad 1</td><td><code>32</code></td></tr>
+          <tr><td>Touch pad 2</td><td><code>33</code></td></tr>
+          <tr><td>Ultrasonic Trig</td><td><code>27</code></td></tr>
+          <tr><td>Ultrasonic Echo</td><td><code>14</code></td></tr>
+          <tr><td>Power rails</td><td><code>3V</code> to +, <code>GND</code> to –</td></tr>
+          <tr><td>Photoresistor</td><td>+ rail to <code>A2</code></td></tr>
+          <tr><td>10 kΩ resistor</td><td><code>A2</code> to – rail</td></tr>
+        </table>
+      </div>
+    </div>
+    <figure style="margin-top:32px">
+      <img src="images/wiring-diagram.png" alt="Breadboard wiring diagram: touch pad wires on Feather pins 32 and 33, an ultrasonic sensor on pins 27 and 14, and a photoresistor with a 10k resistor on pin A2" loading="lazy">
+    </figure>
+    <div class="grid" style="margin-top:32px">
+      <figure>
+        <img src="images/process-1.jpg" alt="The ESP32 Feather alone on the breadboard with one wire to the power rail" loading="lazy">
+        <figcaption>Starting point: the Feather on the breadboard, 3V wired to the power rail.</figcaption>
+      </figure>
+      <figure>
+        <img src="images/process-2.jpg" alt="Close-up of the photoresistor and 10k resistor on the breadboard" loading="lazy">
+        <figcaption>The light sensor: photoresistor and 10k resistor forming a voltage divider into pin A2.</figcaption>
+      </figure>
+    </div>
+  </div>
+</section>
+
+<section id="serial">
+  <div class="wrap">
+    <h2><span class="num">THE LINK</span>Serial communication</h2>
+    <ul class="pts">
+      <li>The ESP32 sends about 25 lines a second at 115200 baud, for example <code>0,1000,412,87</code></li>
+      <li>All four values are scaled to 0–1000 on the board, so Processing treats every channel the same way</li>
+      <li>Touch: the board measures each pad's untouched level at start-up, so the pads work with any wire or foil size</li>
+      <li>Distance: the sensor sends a ping and times the echo; 5 cm to 50 cm becomes 0 to 1000</li>
+      <li>Light: the board learns the brightest and darkest readings as it runs, so covering the sensor always sweeps 0 to 1000 in any room</li>
+      <li>Processing waits for the end of each line, splits it at the commas and eases toward the new values so the picture moves smoothly</li>
+    </ul>
+    <details class="code" data-src="code/MultiChannel_Controller/MultiChannel_Controller.ino">
+      <summary>MultiChannel_Controller.ino (ESP32)</summary>
+      <div class="code-links"></div>
+      <pre><code>Loading…</code></pre>
+    </details>
+    <details class="code" data-src="code/TouchBloom/TouchBloom.pde">
+      <summary>TouchBloom.pde (Processing)</summary>
+      <div class="code-links"></div>
+      <pre><code>Loading…</code></pre>
+    </details>
+  </div>
+</section>
+
+<section id="video">
+  <div class="wrap">
+    <h2><span class="num">THE RESULT</span>Video</h2>
+    <div class="video" data-video="final" style="margin-top:20px"></div>
+  </div>
+</section>
+
+<section id="process">
+  <div class="wrap">
+    <h2><span class="num">PROCESS</span>Problems &amp; fixes</h2>
+    <p><strong>Where it stands:</strong> the light sensor channel works end to end. The touch pads and the ultrasonic sensor are wired and coded but not working yet, so this is a build in progress.</p>
+    <ul class="pts">
+      <li><strong>From buttons to sensors:</strong> started from the class demo that sent four button states as one comma-separated line, and replaced the on/off values with sensor ranges</li>
+      <li><strong>Choosing sensors:</strong> planned a microphone first, but its header pins were not soldered, so the photoresistor took its place</li>
+      <li><strong>Diagram vs. real board:</strong> the first wiring diagram assumed bare pins in the breadboard; my Feather has sockets on top, so the diagram was redrawn to wire by socket label</li>
+      <li><strong>Upload failed:</strong> “Failed to connect to ESP32 … serial TX path seems to be down”. Pulling the 3V wire during upload let the sketch load</li>
+      <li><strong>Restart loop:</strong> with the ultrasonic sensor powered, the Serial Monitor showed the boot text over and over. Adding the sensors back one at a time showed the photoresistor was fine and the ultrasonic sensor's connection was the trigger</li>
+      <li><strong>Likely cause, still to confirm:</strong> the four wires on the Feather's short side may sit one socket off, which would put the sensor's Trig wire on pin 12 (a pin that affects start-up) and the pad wires on pins the code does not read</li>
+      <li><strong>Next:</strong> re-seat those four wires by label (14, 32, 33, 27), retest all four channels, then record the final video</li>
+    </ul>
+  </div>
+</section>
+
+</main>
+
+<footer>
+ <a id="repo-link-2" href="#" target="_blank" rel="noopener">Source code on GitHub ↗</a>
+ <span class="credit">Tiansheng Wang · ArtCenter College of Design · 2026 Fall</span>
+</footer>
+
+<script>
+/* ==================================================================
+   1) PASTE YOUR YOUTUBE LINK BETWEEN THE QUOTES.
+      Leave it empty to show a placeholder.
+      Set vertical: true for a video filmed upright.
+   ================================================================== */
+const VIDEOS = {
+  final: { url: "https://youtube.com/shorts/bPxBC59xSi0", vertical: true },
+};
+
+/* ==================================================================
+   2) WHERE THIS PROJECT LIVES ON GITHUB.
+   ================================================================== */
+const REPO_URL = "https://github.com/TWangD/TWang-Portfolio";
+const BRANCH = "main";
+const FOLDER = "accd-2026-fall/gmdp-516-01/touch-bloom";   // this project's folder inside the repo
+
+/* ---------- nothing below needs editing ---------- */
+(function () {
+  const FOLDER_URL = `${REPO_URL}/tree/${BRANCH}/${FOLDER}`;
+  document.querySelectorAll("#repo-link, #repo-link-2").forEach(a => { a.href = FOLDER_URL; });
+
+  function youtubeId(url) {
+    if (!url) return null;
+    const m = url.match(/(?:youtu\.be\/|v=|shorts\/|embed\/)([A-Za-z0-9_-]{11})/);
+    return m ? m[1] : null;
+  }
+  document.querySelectorAll("[data-video]").forEach(box => {
+    const v = VIDEOS[box.dataset.video] || {};
+    box.classList.add(v.vertical === false ? "horizontal" : "vertical");
+    const id = youtubeId(v.url);
+    if (id) {
+      const f = document.createElement("iframe");
+      f.src = `https://www.youtube-nocookie.com/embed/${id}?rel=0`;
+      f.title = "Project video";
+      f.loading = "lazy";
+      f.allow = "accelerometer; encrypted-media; gyroscope; picture-in-picture; fullscreen";
+      f.allowFullscreen = true;
+      box.appendChild(f);
+    } else {
+      box.innerHTML = '<div class="placeholder">Video coming soon</div>';
+    }
+  });
+
+  document.querySelectorAll("details.code").forEach(d => {
+    const src = d.dataset.src;
+    const links = d.querySelector(".code-links");
+    const gh = `${REPO_URL}/blob/${BRANCH}/${FOLDER}/${src}`;
+    links.innerHTML = `<a href="${gh}" target="_blank" rel="noopener">View on GitHub</a><a href="${src}" download>Download</a>`;
+    let loaded = false;
+    d.addEventListener("toggle", () => {
+      if (!d.open || loaded) return;
+      loaded = true;
+      const pre = d.querySelector("code");
+      fetch(src).then(r => { if (!r.ok) throw 0; return r.text(); })
+        .then(t => { pre.textContent = t; })
+        .catch(() => { pre.textContent = "Open the file on GitHub using the link above."; });
+    });
+  });
+})();
+</script>
+</body>
+</html>

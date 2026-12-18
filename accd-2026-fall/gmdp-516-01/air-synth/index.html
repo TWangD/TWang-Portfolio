@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Air Synth · GMDP-516-01 · ACCD 2026 Fall · TWang Work Archive</title>
+<meta name="description" content="Air Synth: a French horn in a box, played with a hand in the air. Four sensors on an ESP32 drive sound and picture in Processing.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@300;600&family=Inter+Tight:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../../css/project.css?v=1">
+<style>
+/* The YouTube links and the GitHub link are set in the script at the bottom of this file. */
+h2{display:block}
+h2 .num{display:block;margin-bottom:10px;font:600 11px/1.3 "Inter Tight",sans-serif;letter-spacing:.12em;text-transform:uppercase}
+h1 .dot{display:inline-block;width:.34em;height:.34em;border-radius:50%;background:#000;vertical-align:.1em;margin-left:.14em;transition:opacity .05s}
+h1 .dot.off{opacity:.12}
+.actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:clamp(20px,2.4vw,32px)}
+.morse-readout{margin-top:14px;font:600 11px/1.3 "Inter Tight",sans-serif;letter-spacing:.12em;text-transform:uppercase;color:rgba(0,0,0,.6)}
+header+section{margin-top:clamp(28px,3vw,48px)}
+.grid{display:grid;gap:clamp(20px,3vw,48px);grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:start}
+.video.vertical{margin:0 auto}
+details.code{margin-top:24px}
+details.code pre{margin:0 0 16px;max-height:520px}
+.code-links{display:flex;gap:18px;padding:0 0 12px;font-size:14px}
+.ph{display:grid;place-items:center;min-height:240px;padding:24px;text-align:center;border:1px dashed rgba(0,0,0,.4);font:600 11px/1.3 "Inter Tight",sans-serif;letter-spacing:.12em;text-transform:uppercase}
+@media (max-width:760px){.grid{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+
+<header>
+ <a class="back" href="../../#gmdp-516-01">← ACCD 2026 Fall</a>
+ <h1>Air Synth<span class="dot" aria-hidden="true"></span></h1>
+ <div class="bar"></div>
+ <p class="pitch">A French horn in a box, played with a hand in the air.</p>
+<div class="actions">
+   <a class="btn primary" id="repo-link" href="#" target="_blank" rel="noopener">View code on GitHub</a>
+   <a class="btn" href="#video">Watch the video</a>
+   <a class="btn" href="#case">The case</a>
+ </div>
+ <nav class="jump label" aria-label="Sections">
+  <a href="#idea">Idea</a>
+  <a href="#video">Video</a>
+  <a href="#build">Build</a>
+  <a href="#serial">Code</a>
+  <a href="#case">Case</a>
+  <a href="#process">Process</a>
+ </nav>
+</header>
+
+<section>
+ <dl>
+  <div><dt>Course</dt><dd>GMDP-516-01, ACCD 2026 Fall</dd></div>
+  <div><dt>Week</dt><dd>14</dd></div>
+  <div><dt>Brief</dt><dd>Sensors to sound</dd></div>
+  <div><dt>Built with</dt><dd>Adafruit HUZZAH32 ESP32 Feather, the Arduino IDE and Processing</dd></div>
+ </dl>
+</section>
+
+
+<main>
+
+<section id="idea">
+  <div class="wrap">
+    <h2><span class="num">THE IDEA</span>Four sensors, one voice</h2>
+    <p>An ESP32 reads four sensors and sends them to Processing, which makes the sound and the picture.</p>
+    <table>
+      <tr><th>Sensor</th><th>What it changes</th></tr>
+      <tr><td>Distance (hand height)</td><td>the note</td></tr>
+      <tr><td>Light</td><td>the tone: dark is muffled, bright is brassy</td></tr>
+      <tr><td>Knob</td><td>vibrato</td></tr>
+      <tr><td>Button</td><td>one octave up</td></tr>
+    </table>
+  </div>
+</section>
+
+<section id="video">
+  <div class="wrap">
+    <h2><span class="num">THE RESULT</span>Video</h2>
+    <div class="video" data-video="horn" style="margin-top:20px"></div>
+    <h3>First version</h3>
+    <div class="video" data-video="final"></div>
+  </div>
+</section>
+
+<section id="build">
+  <div class="wrap">
+    <h2><span class="num">THE BUILD</span>Hardware &amp; wiring</h2>
+    <div class="grid">
+      <figure>
+        <img src="images/wiring-diagram.png" alt="Breadboard wiring diagram for the Air Synth: ultrasonic sensor on sockets 27 and 14, photoresistor on A2, knob on A3, push button on 32, LED on 21 and servo on 33" loading="lazy">
+        <figcaption>Wiring plan.</figcaption>
+      </figure>
+      <figure>
+        <img src="images/build.jpg" alt="The finished circuit on a full-size breadboard, with the ultrasonic sensor and the servo on wires beside it" loading="lazy">
+        <figcaption>The circuit before it went into the case.</figcaption>
+      </figure>
+    </div>
+    <table style="margin-top:28px">
+      <tr><th>Part</th><th>Feather socket</th></tr>
+      <tr><td>Ultrasonic sensor</td><td>Trig <code>27</code>, Echo <code>14</code></td></tr>
+      <tr><td>Photoresistor</td><td><code>A2</code>, with 10 kΩ to –</td></tr>
+      <tr><td>Knob</td><td><code>A3</code></td></tr>
+      <tr><td>Push button</td><td><code>32</code></td></tr>
+      <tr><td>Note LED</td><td><code>21</code>, with 220 Ω to –</td></tr>
+      <tr><td>Servo needle</td><td><code>33</code></td></tr>
+    </table>
+  </div>
+</section>
+
+<section id="serial">
+  <div class="wrap">
+    <h2><span class="num">THE CODE</span>Serial &amp; sound</h2>
+    <p>The board sends one line of five numbers, <code>pitch,bright,wobble,gate,octave</code>. Processing plays a recording of a real French horn for each note and draws an orb on a ladder of notes. The recordings are in <code>code/AirSynth/data</code>, cut from the free VSCO 2 Community Edition library.</p>
+    <details class="code" data-src="code/AirSynth_Controller/AirSynth_Controller.ino">
+      <summary>AirSynth_Controller.ino (ESP32)</summary>
+      <div class="code-links"></div>
+      <pre><code>Loading…</code></pre>
+    </details>
+    <details class="code" data-src="code/AirSynth/AirSynth.pde">
+      <summary>AirSynth.pde (Processing)</summary>
+      <div class="code-links"></div>
+      <pre><code>Loading…</code></pre>
+    </details>
+  </div>
+</section>
+
+<section id="case">
+  <div class="wrap">
+    <h2><span class="num">THE CASE</span>Laser-cut black acrylic</h2>
+    <p>Two 1/4 inch plates held apart by two slotted side walls. Each part fits an 11 × 5 inch board.</p>
+    <figure style="margin-top:20px">
+      <img src="images/case-cut-file.png" alt="The laser cutting file: a top plate with holes and an engraved note scale, a bottom plate, and two side walls with tabs" loading="lazy">
+      <figcaption>Cutting file. <a href="case/airsynth-11x5-all.svg" download>Download the SVG</a>.</figcaption>
+    </figure>
+  </div>
+</section>
+
+<section id="process">
+  <div class="wrap">
+    <h2><span class="num">PROCESS</span>How it came together</h2>
+    <ul class="pts">
+      <li>Planned the wiring for the real board first, then built and tested the circuit</li>
+      <li>Printed the case on paper and corrected the hole sizes against the real parts</li>
+      <li>Switched to black acrylic, so the LED and light sensor got their own holes in the lid</li>
+      <li>Shrank the case to fit 11 × 5 inch boards</li>
+      <li>Added a tune so it played by itself, like a music box, then took it out again</li>
+      <li>Tried to build a French horn tone from sine waves, three times</li>
+      <li>Switched to recordings of a real horn: one looped, tuned note for each of the 16 pitches</li>
+    </ul>
+  </div>
+</section>
+
+</main>
+
+<footer>
+ <a id="repo-link-2" href="#" target="_blank" rel="noopener">Source code on GitHub ↗</a>
+ <span class="credit">Tiansheng Wang · ArtCenter College of Design · 2026 Fall</span>
+</footer>
+
+<script>
+/* ==================================================================
+   1) PASTE YOUR YOUTUBE LINK BETWEEN THE QUOTES.
+      Leave it empty to show a placeholder.
+      Set vertical: true for a video filmed upright.
+   ================================================================== */
+const VIDEOS = {
+  horn: { url: "https://youtu.be/KU06eWptsMY", vertical: false },
+  final: { url: "https://youtube.com/shorts/ErP0yDt4PaA", vertical: true },
+};
+
+/* ==================================================================
+   2) WHERE THIS PROJECT LIVES ON GITHUB.
+   ================================================================== */
+const REPO_URL = "https://github.com/TWangD/TWang-Portfolio";
+const BRANCH = "main";
+const FOLDER = "accd-2026-fall/gmdp-516-01/air-synth";   // this project's folder inside the repo
+
+/* ---------- nothing below needs editing ---------- */
+(function () {
+  const FOLDER_URL = `${REPO_URL}/tree/${BRANCH}/${FOLDER}`;
+  document.querySelectorAll("#repo-link, #repo-link-2").forEach(a => { a.href = FOLDER_URL; });
+
+  function youtubeId(url) {
+    if (!url) return null;
+    const m = url.match(/(?:youtu\.be\/|v=|shorts\/|embed\/)([A-Za-z0-9_-]{11})/);
+    return m ? m[1] : null;
+  }
+  document.querySelectorAll("[data-video]").forEach(box => {
+    const v = VIDEOS[box.dataset.video] || {};
+    box.classList.add(v.vertical === false ? "horizontal" : "vertical");
+    const id = youtubeId(v.url);
+    if (id) {
+      const f = document.createElement("iframe");
+      f.src = `https://www.youtube-nocookie.com/embed/${id}?rel=0`;
+      f.title = "Project video";
+      f.loading = "lazy";
+      f.allow = "accelerometer; encrypted-media; gyroscope; picture-in-picture; fullscreen";
+      f.allowFullscreen = true;
+      box.appendChild(f);
+    } else {
+      box.innerHTML = '<div class="placeholder">Video coming soon</div>';
+    }
+  });
+
+  document.querySelectorAll("details.code").forEach(d => {
+    const src = d.dataset.src;
+    const links = d.querySelector(".code-links");
+    const gh = `${REPO_URL}/blob/${BRANCH}/${FOLDER}/${src}`;
+    links.innerHTML = `<a href="${gh}" target="_blank" rel="noopener">View on GitHub</a><a href="${src}" download>Download</a>`;
+    let loaded = false;
+    d.addEventListener("toggle", () => {
+      if (!d.open || loaded) return;
+      loaded = true;
+      const pre = d.querySelector("code");
+      fetch(src).then(r => { if (!r.ok) throw 0; return r.text(); })
+        .then(t => { pre.textContent = t; })
+        .catch(() => { pre.textContent = "Open the file on GitHub using the link above."; });
+    });
+  });
+})();
+</script>
+</body>
+</html>
