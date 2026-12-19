@@ -4,18 +4,30 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Fan Fan · GMDP-516-01 · ACCD 2026 Fall · TWang Work Archive</title>
-<meta name="description" content="Fan Fan: one page about a cat with three layouts, for desktop, tablet and phone.">
+<meta name="description" content="Fan Fan: one page about a cat with three layouts, for desktop, tablet and phone, and a photo gallery that plays in JavaScript.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@300;600&family=Inter+Tight:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="../../../css/project.css?v=1">
 <style>
-/* One page, three layouts, all in the archive's language. */
+/* One page, three layouts, all in the archive's language. The photo gallery is the week 3 JavaScript work. */
 
 /* ================================ DESKTOP: aluminum, five photos in a row, three columns ================================ */
-.gallery{display:flex;gap:clamp(8px,1vw,16px)}
-.photo{flex:1;height:350px;border:1px solid rgba(0,0,0,.3)}
-.photo img{width:100%;height:100%;object-fit:cover}
+#gallery{margin-top:clamp(32px,4vw,64px)}
+.gallery-layout{display:grid;grid-template-columns:88px minmax(0,1fr);gap:clamp(12px,1.4vw,24px);align-items:start}
+.thumbnails{display:flex;flex-direction:column;gap:12px}
+.thumbnail{display:block;width:88px;height:88px;min-height:0;padding:0;border:1px solid rgba(0,0,0,.3);background:none;opacity:.55}
+.thumbnail img{width:100%;height:100%;object-fit:cover}
+.thumbnail:hover{opacity:1;background:none}
+.thumbnail.selected{opacity:1;border-color:#000;outline:2.5px solid #000;outline-offset:2px;background:none}
+.image-frame{height:min(72vh,720px);border:1px solid rgba(0,0,0,.3);background:#111;overflow:hidden}
+#imgToToggle{width:100%;height:100%;object-fit:contain;border:0;background:none}
+#imageCount{margin-left:auto;font:300 clamp(40px,3vw,76px)/.8 "Big Shoulders Display","Arial Narrow",sans-serif}
+@media (max-width:600px){
+ .gallery-layout{grid-template-columns:56px minmax(0,1fr)}
+ .thumbnail{width:56px;height:56px}
+ .image-frame{height:328px}
+}
 .container{display:flex;gap:clamp(20px,3vw,48px);margin-top:clamp(56px,7vw,104px)}
 .box{flex:1}
 .box h2{font-size:clamp(34px,3.6vw,56px)}
@@ -29,8 +41,14 @@
  h1,header{text-align:center}
  dl,dl div:last-child,.box h2,footer{border-color:#fff}
  dl div{border-color:rgba(255,255,255,.3)}
- .gallery{flex-wrap:wrap;gap:20px;justify-content:center}
- .photo{flex:0 0 calc(50% - 10px);height:300px;border-color:rgba(255,255,255,.5)}
+ /* the thumbnails move under the photo, in a row */
+ .gallery-layout{grid-template-columns:1fr}
+ .thumbnails{order:2;flex-direction:row;justify-content:center}
+ .thumbnail,.image-frame{border-color:rgba(255,255,255,.5)}
+ .thumbnail.selected{border-color:#fff;outline-color:#fff}
+ button{border-color:#fff;color:#fff}
+ button:hover{background:#fff;color:#000}
+ button:disabled,.thumbnail:hover{background:transparent;color:#fff}
  .container{flex-direction:column;gap:0;border-top:1px solid #fff}
  .box{display:flex;align-items:center;justify-content:space-between;gap:24px;padding:28px 0;border-bottom:1px solid #fff}
  .box h2{display:block;margin:0;padding:0;border:0}
@@ -46,8 +64,14 @@
  h1,header{text-align:left}
  dl,dl div:last-child,footer{border-color:#000}
  dl div{border-color:rgba(0,0,0,.18)}
- .gallery{flex-direction:column;flex-wrap:nowrap;gap:10px}
- .photo{flex:none;width:100%;height:300px;border-color:rgba(0,0,0,.3)}
+ .thumbnail,.image-frame{border-color:rgba(0,0,0,.3)}
+ .thumbnail.selected{border-color:#000;outline-color:#000}
+ button{border-color:#000;color:#000}
+ button:hover{background:#000;color:#fff}
+ button:disabled,.thumbnail:hover{background:transparent;color:#000}
+ .thumbnails{gap:8px}
+ .thumbnail{width:56px;height:56px}
+ .image-frame{height:328px}
  .container{gap:10px;border:0}
  .box{flex-direction:column;align-items:flex-start;gap:12px;padding:22px 18px;border:1px solid #000;background:#000;color:#fff}
  .box:nth-child(2){background:rgba(255,255,255,.55);color:#000}
@@ -67,17 +91,34 @@
 <section>
  <dl>
   <div><dt>Course</dt><dd>GMDP-516-01, ACCD 2026 Fall</dd></div>
-  <div><dt>Week</dt><dd>2</dd></div>
-  <div><dt>Brief</dt><dd>Responsive design: one page, three layouts. Resize the window to see desktop, tablet and phone.</dd></div>
+  <div><dt>Week</dt><dd>2 and 3</dd></div>
+  <div><dt>Brief</dt><dd>Responsive design: one page, three layouts. Resize the window to see desktop, tablet and phone. Then a photo gallery in JavaScript: choose a photo, or let it play.</dd></div>
  </dl>
 </section>
 
-<section class="gallery" aria-label="Photos of Fan Fan">
- <div class="photo"><img src="img/fan-fan-1.jpg" alt="Fan Fan relaxing"></div>
- <div class="photo"><img src="img/fan-fan-2.jpg" alt="Fan Fan looking at the camera" loading="lazy"></div>
- <div class="photo"><img src="img/fan-fan-3.jpg" alt="Close-up of Fan Fan" loading="lazy"></div>
- <div class="photo"><img src="img/fan-fan-4.jpg" alt="Fan Fan being held" loading="lazy"></div>
- <div class="photo"><img src="img/fan-fan-5.jpg" alt="Fan Fan sitting by the table" loading="lazy"></div>
+<section id="gallery" aria-label="Photos of Fan Fan">
+ <div class="gallery-layout">
+  <!-- These five thumbnail buttons are arranged vertically. -->
+  <div class="thumbnails" id="thumbnails" role="group" aria-label="Choose a photo">
+  <button class="thumbnail selected" type="button" aria-label="Show photo 1" aria-pressed="true" aria-controls="imgToToggle"><img src="img/fan-fan-1.jpg" alt="Resting on a wooden chair"></button>
+  <button class="thumbnail" type="button" aria-label="Show photo 2" aria-pressed="false" aria-controls="imgToToggle"><img src="img/fan-fan-2.jpg" alt="Peeking through a chair frame"></button>
+  <button class="thumbnail" type="button" aria-label="Show photo 3" aria-pressed="false" aria-controls="imgToToggle"><img src="img/fan-fan-3.jpg" alt="A close-up of my cat"></button>
+  <button class="thumbnail" type="button" aria-label="Show photo 4" aria-pressed="false" aria-controls="imgToToggle"><img src="img/fan-fan-4.jpg" alt="Enjoying a chin scratch"></button>
+  <button class="thumbnail" type="button" aria-label="Show photo 5" aria-pressed="false" aria-controls="imgToToggle"><img src="img/fan-fan-5.jpg" alt="Peeking over the bathroom sink"></button>
+  </div>
+  <div class="display-area">
+   <figure>
+    <div class="image-frame"><img src="img/fan-fan-1.jpg" alt="Resting on a wooden chair" id="imgToToggle"></div>
+   </figure>
+   <div class="controls" id="controls">
+    <button id="playButton" type="button">Play</button>
+    <button id="pauseButton" type="button">Pause</button>
+    <span id="playStatus" class="label" role="status">Ready to play</span>
+    <span id="imageCount">1 / 5</span>
+   </div>
+  </div>
+ </div>
+ <noscript>Turn on JavaScript to select photos and play the slideshow.</noscript>
 </section>
 
 <main class="container">
@@ -96,8 +137,9 @@
 </main>
 
 <footer>
- <span>The Official Fan Fan Website</span><a href="in-class/">In class: Intro to CSS →</a>
+ <span>The Official Fan Fan Website</span><a href="in-class/">In class: Intro to CSS →</a><a href="in-class-javascript/">In class: Intro to JavaScript →</a>
  <span class="credit">Tiansheng Wang · ArtCenter College of Design · 2026 Fall</span>
 </footer>
+<script src="script.js"></script>
 </body>
 </html>
