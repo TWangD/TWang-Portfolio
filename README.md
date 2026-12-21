@@ -9,13 +9,13 @@ Live site: https://twangd.github.io/TWang-Portfolio/
 accd-2026-fall/                    ACCD 2026 Fall (term page)
   gmdp-549a-01/                    GMDP-549A-01
     castaic-lake/                  Project 1: Castaic Lake motion poster
-    portrait-in-the-cyber-space/   Project 2: Portrait in the Cyber Space
-    index-instruction/             Project 3: Index / Instruction poster (P3 Drawing Systems)
+    portrait-in-the-cyber-space/   Project 2: Portrait
+    index-instruction/             Project 3: Index & Instruction poster (P3 Drawing Systems)
   gmdp-548a-01/                    GMDP-548A-01
     take-me-to-a-place/            Take Me To A Place, a table installation about Big Bear Lake
   gmdp-504-01/                     GMDP-504-01
     politics-of-photographic-heritage/   Research paper on the Hasselblad 907X & CFV 100C, with a PDF download
-  gmdp-516-01/                     GMDP-516-01: the weekly sites, numbered by week on the cards
+  gmdp-516-01/                     GMDP-516-01: the weekly sites, in week order
     first-html/                    Week 1: Hello World and a fish made of text
     fan-fan/                       Weeks 2 and 3: one page, three layouts, with the JavaScript photo gallery (in-class/: Intro to CSS, in-class-javascript/: Intro to JavaScript)
     chaotic-bounce-and-the-struggle/   Week 4: p5.js sketch with sound (in-class/: the first sketch)
@@ -32,6 +32,7 @@ accd-2026-fall/                    ACCD 2026 Fall (term page)
 - On the site, the term is written **ACCD 2026 Fall** and a class by its course number only, **GMDP-549A-01** (no course name, and no `.26FA` suffix since the term already says it).
 - Page titles read `Project title · Course number · Term · TWang Work Archive`.
 - There are no class pages: a class is a heading on the home and term pages, not a link. Every project page links back to its class section on the term page (`← ACCD 2026 Fall`) and carries the credit line "Tiansheng Wang · ArtCenter College of Design · 2026 Fall".
+- Cards are numbered 01, 02, 03 in order within each class. A project is called the same thing on its card, in its page heading and in its page title; the folder name may be longer (`portrait-in-the-cyber-space/` is **Portrait**, `index-instruction/` is **Index & Instruction**).
 - Each project folder has its own `thumb.jpg` (1280×720) for the cards on the home and term pages.
 
 ### Adding work
@@ -49,7 +50,7 @@ accd-2026-fall/                    ACCD 2026 Fall (term page)
 | `tools/` | Scripts that generated Project 3's graphics |
 
 ### GMDP-516-01
-These pages were first published in the `WEBSite` repo (`W1/` to `W14/`) with a different look each week. Here they share the archive's scheme: the page around each piece is aluminum, black and hairlines, and the pieces themselves (sketches, photos) keep their own colours. Power Budget and Gesture Player are interfaces, so their drawings were turned to black and grey too. An in-class exercise sits in its project's `in-class/` folder and is linked from the foot of the project page. Week 12 was an earlier copy of Touch Bloom, so it is archived once. Week 3's My Cat Gallery is part of the Fan Fan page; `my-cat-gallery/` only forwards there. Week 9 was an early version of Portrait in the Cyber Space, which is archived under GMDP-549A-01, so it is not repeated here.
+These pages were first published in the `WEBSite` repo (`W1/` to `W14/`) with a different look each week. Here they share the archive's scheme: the page around each piece is aluminum, black and hairlines, and the pieces themselves (sketches, photos) keep their own colours. Power Budget and Gesture Player are interfaces, so their drawings were turned to black and grey too. An in-class exercise sits in its project's `in-class/` folder and is linked from the foot of the project page. Week 12 was an earlier copy of Touch Bloom, so it is archived once. Week 3's My Cat Gallery is part of the Fan Fan page; `my-cat-gallery/` only forwards there. Week 9 was an early version of Portrait, which is archived under GMDP-549A-01, so it is not repeated here.
 
 ### Old addresses
 The pages first lived at `project-1/`, `project-2/`, `project-3/` (with `process/` and `simulator/`), `take-me-to-a-space/` and `gmdp-504/`. Each of those folders now holds only a small page that forwards to the new address, so links already shared keep working. Take Me To A Place was first published as `take-me-to-a-space/`; `accd-2026-fall/gmdp-548a-01/take-me-to-a-space/` forwards to it too. The class folders (`accd-2026-fall/gmdp-549a-01/` etc.) likewise only forward to that class's section on the term page.
